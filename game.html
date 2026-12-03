@@ -68,6 +68,10 @@
   .goal .gp{color:var(--gold);}
   .goal.done{border-color:var(--ok);background:#173a2a;}
   .goal.done .gp{color:var(--ok);}
+  .goal.hit{animation:goalHit .5s ease-out;}
+  @keyframes goalHit{0%{transform:scale(1)}35%{transform:scale(1.28);box-shadow:0 0 22px var(--gold)}100%{transform:scale(1)}}
+  .goal .gp.bump{animation:gpBump .45s ease-out;}
+  @keyframes gpBump{0%{transform:scale(1)}40%{transform:scale(1.7);color:#fff;text-shadow:0 0 10px var(--gold)}100%{transform:scale(1)}}
 
   /* 技能栏 */
   .skills{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
@@ -159,6 +163,18 @@
   .screen-flash{position:absolute;inset:0;background:#fff;opacity:0;}
   .float-score{position:absolute;font-size:22px;font-weight:900;color:var(--gold);
     text-shadow:0 2px 6px #000,0 0 12px var(--gold);pointer-events:none;}
+  /* 消除粒子爆炸 */
+  .burst{position:absolute;border-radius:50%;pointer-events:none;z-index:45;}
+  .burst-ring{position:absolute;border-radius:50%;border:3px solid #fff;pointer-events:none;z-index:44;
+    box-shadow:0 0 18px 6px rgba(255,255,255,.7),inset 0 0 12px rgba(255,255,255,.6);}
+  .board-wrap.shake-board{animation:boardShake .38s cubic-bezier(.36,.07,.19,.97);}
+  @keyframes boardShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+  /* 任务星光飞行 */
+  .star-fly{position:fixed;z-index:70;font-size:20px;pointer-events:none;
+    filter:drop-shadow(0 0 8px var(--gold)) drop-shadow(0 0 14px #fff);}
+  .combo-banner{position:absolute;z-index:46;font-weight:900;pointer-events:none;
+    background:linear-gradient(90deg,#ff6b6b,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 20px rgba(255,196,61,.5);}
 
   /* 弹窗 */
   .mask{position:fixed;inset:0;background:rgba(4,6,12,.88);backdrop-filter:blur(6px);
@@ -595,8 +611,8 @@ function updateHUD(){
 }
 function renderGoals(){
   const box=$('goals');box.innerHTML='';
-  goals.forEach(g=>{
-    const d=document.createElement('div');d.className='goal'+(g.done?' done':'');
+  goals.forEach((g,i)=>{
+    const d=document.createElement('div');d.className='goal'+(g.done?' done':'');d.dataset.idx=i;
     let icon,txt;
     if(g.k==='collect'){icon=FACES[g.kind];txt='收集 '+g.need;}
     else if(g.k==='ice'){icon='🧊';txt='破冰 '+g.need;}
@@ -605,6 +621,7 @@ function renderGoals(){
     box.appendChild(d);
   });
 }
+function goalEl(idx){return $('goals').querySelector('[data-idx="'+idx+'"]');}
 function updateSkills(){
   $('cntSuper').textContent=countSuper;$('cntSun').textContent=countSun;
   $('btnSuper').classList.toggle('disabled',countSuper<=0);
@@ -656,17 +673,106 @@ async function trySwap(a,b){
   busy=false;saveGame();postMove();
 }
 
+function cellScreen(r,c){
+  const el=gemMap.get(board[r][c]&&board[r][c].id)||boardEl.children[r*COLS+c];
+  const b=el.getBoundingClientRect();
+  return{x:b.left+b.width/2,y:b.top+b.height/2};
+}
+function shakeBoard(){
+  const w=document.querySelector('.board-wrap');
+  w.classList.remove('shake-board');void w.offsetWidth;w.classList.add('shake-board');
+  setTimeout(()=>w.classList.remove('shake-board'),400);
+}
+const BURST_COLORS=['#ff5a5f','#ffc43d','#4cc9f0','#ffffff','#b06bff','#2ecc71'];
+function burstAt(r,c,kind){
+  const{x,y}=cellScreen(r,c);
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div');p.className='burst';
+    const sz=4+Math.random()*7;
+    p.style.width=sz+'px';p.style.height=sz+'px';
+    const col=BURST_COLORS[(kind+i)%BURST_COLORS.length];
+    p.style.background=col;p.style.boxShadow='0 0 9px '+col;
+    p.style.left=x+'px';p.style.top=y+'px';fxLayer.appendChild(p);
+    const ang=Math.random()*Math.PI*2,dist=28+Math.random()*50;
+    p.animate([
+      {transform:'translate(-50%,-50%) scale(1.2)',opacity:1},
+      {transform:'translate('+(Math.cos(ang)*dist-50)+'%,'+(Math.sin(ang)*dist-50)+'%) scale(0)',opacity:0}
+    ],{duration:440+Math.random()*200,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove();
+  }
+  const ring=document.createElement('div');ring.className='burst-ring';
+  ring.style.left=(x-8)+'px';ring.style.top=(y-8)+'px';ring.style.width='16px';ring.style.height='16px';
+  fxLayer.appendChild(ring);
+  ring.animate([{transform:'scale(.3)',opacity:.95},{transform:'scale(4.6)',opacity:0}],{duration:430,easing:'ease-out'}).onfinish=()=>ring.remove();
+}
+function flyStar(from,idx,icon){
+  const ge=goalEl(idx);if(!ge)return;
+  const b=ge.getBoundingClientRect();
+  const to={x:b.left+b.width/2,y:b.top+b.height/2};
+  const s=document.createElement('div');s.className='star-fly';s.textContent='✨';
+  s.style.left=from.x+'px';s.style.top=from.y+'px';document.body.appendChild(s);
+  const dx=to.x-from.x,dy=to.y-from.y;
+  const anim=s.animate([
+    {transform:'translate(-50%,-50%) scale(.4) rotate(0deg)',opacity:0},
+    {transform:'translate('+(dx*.25-50)+'%,'+(dy*.1-50-45)+'%) scale(1.7) rotate(130deg)',opacity:1,offset:.3},
+    {transform:'translate('+(dx*.72-50)+'%,'+(dy*.72-50-25)+'%) scale(1.2) rotate(250deg)',opacity:1,offset:.7},
+    {transform:'translate('+(dx-50)+'%,'+(dy-50)+'%) scale(.25) rotate(380deg)',opacity:0}
+  ],{duration:660,easing:'ease-in-out'});
+  anim.onfinish=()=>{
+    s.remove();
+    ge.classList.remove('hit');void ge.offsetWidth;ge.classList.add('hit');
+    const gp=ge.querySelector('.gp');
+    if(gp){gp.classList.remove('bump');void gp.offsetWidth;gp.classList.add('bump');}
+  };
+}
+function comboBanner(combo){
+  const d=document.createElement('div');d.className='combo-banner';
+  d.textContent='COMBO ×'+combo;
+  d.style.fontSize=(26+Math.min(combo,6)*4)+'px';
+  d.style.left='50%';d.style.top='44%';
+  boardEl.appendChild(d);
+  d.animate([
+    {transform:'translateX(-50%) scale(.4) rotate(-10deg)',opacity:0},
+    {transform:'translateX(-50%) scale(1.18) rotate(3deg)',opacity:1,offset:.3},
+    {transform:'translateX(-50%) scale(1) rotate(0deg)',opacity:1,offset:.62},
+    {transform:'translateX(-50%) scale(1.1) translateY(-24px)',opacity:0}
+  ],{duration:940,easing:'ease-out'}).onfinish=()=>d.remove();
+}
+function floatText(n,txt){
+  const b=boardEl.getBoundingClientRect();
+  const d=document.createElement('div');d.className='float-score';
+  d.style.left=(b.width/2-40)+'px';d.style.top=(b.height/2)+'px';d.textContent='✨ '+txt;
+  boardEl.appendChild(d);
+  d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-50px)',opacity:0}],{duration:900});
+  setTimeout(()=>d.remove(),920);
+}
+function breakAround(cells){
+  const seen=new Set();const stars=[];
+  for(const[r,c]of cells){
+    for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){
+      const nr=r+dr,nc=c+dc;if(!inb(nr,nc))continue;
+      const key=nr+','+nc;if(seen.has(key))continue;seen.add(key);
+      const g=board[nr][nc];if(!g||!g.state)continue;
+      if(g.state==='lock')g.state=null;
+      else if(g.state==='ice'){
+        let idx=-1;goals.forEach((go,i)=>{if(go.k==='ice'){go.got++;idx=i;}});
+        if(idx>=0&&goals[idx].got<=goals[idx].need)stars.push({from:cellScreen(nr,nc),idx,icon:'🧊'});
+        g.state=null;
+      }
+      else if(g.state==='fog'){
+        let idx=-1;goals.forEach((go,i)=>{if(go.k==='fog'){go.got++;idx=i;}});
+        if(idx>=0&&goals[idx].got<=goals[idx].need)stars.push({from:cellScreen(nr,nc),idx,icon:'🌫️'});
+        g.state=null;
+      }
+    }
+  }
+  for(const[r,c]of cells){const g=board[r][c];if(g&&g.state==='lock')g.state=null;}
+  return stars;
+}
 async function resolve(first){
   let m=first,combo=0,guard=0;
   while(m.set.size&&guard++<30){
     combo++;$('hCombo').textContent=combo;SFX.clear(combo);
     let cells=[...m.set].map(s=>s.split(',').map(Number));
-    // 计分 + 收集目标
-    for(const[r,c]of cells){
-      const g=board[r][c];if(!g)continue;
-      goals.forEach(go=>{if(go.k==='collect'&&go.kind===g.kind)go.got++;});
-    }
-    score+=cells.length*10*combo;updateHUD();renderGoals();
     // 4连/5连生成特殊块：先把这些位置从消除列表剔除
     const pendingSpecials=[];
     for(const sp of m.specials){
@@ -680,15 +786,29 @@ async function resolve(first){
     if(pendingSpecials.length){SFX.special();floatText(pendingSpecials.length,'✨ 特殊块!');}
     // 扩展特殊块触发范围
     cells=expandClear(cells);
-    // 破障（相邻）
-    breakAround(cells);
-    renderBoard();
-    // pop
+    // 收集目标增量（星光来源）
+    const starTasks=[];
     for(const[r,c]of cells){
       const g=board[r][c];if(!g)continue;
+      goals.forEach((go,i)=>{
+        if(go.k==='collect'&&go.kind===g.kind){
+          go.got++;
+          if(go.got<=go.need)starTasks.push({from:cellScreen(r,c),idx:i,icon:FACES[g.kind]});
+        }
+      });
+    }
+    breakAround(cells).forEach(s=>starTasks.push(s));
+    score+=cells.length*10*combo;updateHUD();renderGoals();
+    // === 视觉冲击 ===
+    if(combo>=2||cells.length>=5)shakeBoard();
+    for(const[r,c]of cells){
+      const g=board[r][c];if(!g)continue;
+      burstAt(r,c,g.kind);
       const el=gemMap.get(g.id);if(el)el.classList.add('pop');
     }
-    await sleep(300);
+    if(combo>=2)comboBanner(combo);
+    starTasks.forEach((t,i)=>setTimeout(()=>flyStar(t.from,t.idx,t.icon),Math.min(i*40,300)));
+    await sleep(480);
     // 移除
     for(const[r,c]of cells){
       const g=board[r][c];if(!g)continue;
@@ -703,32 +823,10 @@ async function resolve(first){
       if(found){found.special=ps.type;found.state=null;}
     }
     renderBoard();
-    await sleep(320);
+    await sleep(380);
     m=findMatches();
   }
   setTimeout(()=>{$('hCombo').textContent='0';},700);
-}
-function floatText(n,txt){
-  const b=boardEl.getBoundingClientRect();
-  const d=document.createElement('div');d.className='float-score';
-  d.style.left=(b.width/2-40)+'px';d.style.top=(b.height/2)+'px';d.textContent='✨ '+txt;
-  boardEl.appendChild(d);
-  d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-50px)',opacity:0}],{duration:900});
-  setTimeout(()=>d.remove(),920);
-}
-function breakAround(cells){
-  const seen=new Set();
-  for(const[r,c]of cells){
-    for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){
-      const nr=r+dr,nc=c+dc;if(!inb(nr,nc))continue;
-      const key=nr+','+nc;if(seen.has(key))continue;seen.add(key);
-      const g=board[nr][nc];if(!g||!g.state)continue;
-      if(g.state==='lock')g.state=null;
-      else if(g.state==='ice'){goals.forEach(go=>{if(go.k==='ice')go.got++;});g.state=null;}
-      else if(g.state==='fog'){goals.forEach(go=>{if(go.k==='fog')go.got++;});g.state=null;}
-    }
-  }
-  for(const[r,c]of cells){const g=board[r][c];if(g&&g.state==='lock')g.state=null;}
 }
 function collapse(){
   for(let c=0;c<COLS;c++){
