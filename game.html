@@ -63,10 +63,9 @@ body{
 .player .pic{font-size:18px;line-height:1;}
 .player .nm{font-size:10px;color:#2b6ca3;font-weight:800;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* 价格条 */
-.pricebar{background:rgba(255,255,255,.9);border:2px solid #fff;border-radius:14px;
+/* 价格条（单一百分比） */
+.pricebar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border:2px solid #fff;border-radius:14px;
   padding:8px 12px;margin-bottom:8px;box-shadow:0 3px 10px rgba(30,90,140,.18);}
-.pRow{display:flex;align-items:center;gap:7px;}
 .pdot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:0 0 auto;animation:blink 2s infinite;}
 @keyframes blink{50%{opacity:.35}}
 .plabel{font-size:11px;color:#5b7189;white-space:nowrap;}
@@ -75,13 +74,6 @@ body{
 .pchg.up{color:#e02020;background:rgba(224,32,32,.12);}
 .pchg.down{color:#0a9e52;background:rgba(10,158,82,.12);}
 .ptime{margin-left:auto;font-size:9px;color:#8496a8;white-space:nowrap;text-align:right;}
-.pDetail{display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:5px;border-top:1px dashed #d5e2ee;font-size:10px;color:#5b7189;}
-.pdItem{white-space:nowrap;}
-.pdItem b{font-weight:800;margin-left:2px;}
-.pdItem.hi{color:#243a55;font-weight:800;}
-.pdItem b.up{color:#e02020;}
-.pdItem b.down{color:#0a9e52;}
-.pdTip{margin-left:auto;font-size:9px;color:#8496a8;}
 
 /* HUD 木牌 */
 .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px;}
@@ -127,7 +119,7 @@ body{
   font-size:10px;font-weight:800;color:#2b4a68;text-shadow:0 1px 0 rgba(255,255,255,.7);}
 .skill.disabled{opacity:.45;filter:grayscale(.5);}
 
-/* 棋盘 */
+/* 棋盘 7x7 大格 */
 .board-wrap{position:relative;background:linear-gradient(145deg,#1a2740,#0c1424);
   border:4px solid #fff;border-radius:18px;padding:7px;
   box-shadow:0 0 0 3px var(--wood2),0 8px 24px rgba(0,0,0,.3);touch-action:none;}
@@ -136,10 +128,10 @@ body{
   background-image:linear-gradient(45deg,rgba(255,255,255,.02) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.02) 75%),
                    linear-gradient(45deg,rgba(255,255,255,.02) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.02) 75%);
   background-size:25% 25%;background-position:0 0,12.5% 12.5%;border-radius:10px;}
-.gem{position:absolute;width:12.5%;height:12.5%;left:0;top:0;
-  transition:transform .26s cubic-bezier(.25,.85,.35,1);will-change:transform;z-index:2;}
+.gem{position:absolute;width:14.2857%;height:14.2857%;left:0;top:0;
+  transition:transform .28s cubic-bezier(.25,.85,.35,1);will-change:transform;z-index:2;}
 .gem .inner{width:100%;height:100%;padding:2px;position:relative;transition:transform .15s;}
-.gem .face{width:100%;height:100%;border-radius:11px;position:relative;overflow:hidden;
+.gem .face{width:100%;height:100%;border-radius:13px;position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
   background:linear-gradient(145deg,#ffffff,#dfeaf5);
   box-shadow:inset 0 2px 2px rgba(255,255,255,.9),inset 0 -3px 0 rgba(0,0,0,.12),
@@ -153,8 +145,8 @@ body{
 @keyframes selPulse{to{transform:scale(1.14) translateY(-2px);}}
 .gem.sel .face{box-shadow:inset 0 0 0 3px #fff,0 0 20px rgba(255,209,61,.95),0 3px 0 rgba(0,0,0,.35);}
 .gem.pop{z-index:6;}
-.gem.pop .inner{animation:facePop .3s forwards;}
-@keyframes facePop{40%{transform:scale(1.28)}to{transform:scale(0);opacity:0}}
+.gem.pop .inner{animation:facePop .34s forwards;}
+@keyframes facePop{40%{transform:scale(1.3)}to{transform:scale(0);opacity:0}}
 .gem.shake .inner{animation:shk .3s;}
 @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* 特殊块 */
@@ -170,36 +162,64 @@ body{
   background:conic-gradient(from 0deg,rgba(255,255,255,.55),transparent 20%,rgba(255,255,255,.55) 40%,transparent 60%,rgba(255,255,255,.55) 80%,transparent);
   animation:rSpin 2.5s linear infinite;}
 @keyframes rSpin{to{transform:rotate(360deg)}}
-.spbadge{position:absolute;right:0;bottom:-1px;font-size:clamp(12px,4vw,18px);z-index:4;
+.spbadge{position:absolute;right:0;bottom:-1px;font-size:clamp(13px,4.5vw,20px);z-index:4;
   text-shadow:0 1px 2px #000,0 0 4px #fff;}
 .gem.sp-row .spbadge,.gem.sp-col .spbadge{color:#fff;}
-/* 障碍覆盖层 */
-.ov{position:absolute;inset:2px;border-radius:10px;display:none;align-items:center;justify-content:center;
-  font-size:clamp(15px,5vw,24px);pointer-events:none;z-index:5;}
+/* 枷锁 */
 .gem.st-lock .ov{display:flex;background:rgba(20,30,50,.5);color:#ffd166;}
 .gem.st-lock .face{filter:brightness(.55);}
-.gem.st-ice .ov{display:flex;background:linear-gradient(145deg,rgba(180,225,255,.6),rgba(90,160,220,.4));
-  border:2px solid #bfe8ff;color:#fff;text-shadow:0 1px 3px #000;}
-.gem.st-ice .face{filter:brightness(.7) saturate(.7);}
-.gem.st-fog .ov{display:flex;background:linear-gradient(145deg,#20283a,#101725);border:1px solid #3a4660;}
+/* 冰晶：半透明冰层 + 内部裂纹 + 高光 */
+.gem.st-ice .ov{display:flex;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.6) 0 20%,transparent 20% 100%),
+    linear-gradient(315deg,rgba(200,240,255,.5) 0 24%,transparent 24% 100%),
+    linear-gradient(45deg,transparent 0 45%,rgba(255,255,255,.75) 46% 48%,transparent 49% 100%),
+    linear-gradient(-50deg,transparent 0 58%,rgba(255,255,255,.6) 59% 61%,transparent 62% 100%),
+    linear-gradient(160deg,rgba(160,220,255,.5),rgba(90,170,225,.42));
+  border:2px solid rgba(235,250,255,.95);
+  box-shadow:inset 0 0 14px rgba(255,255,255,.9),inset 0 2px 4px rgba(255,255,255,.95),0 0 10px rgba(150,220,255,.65);
+  color:#f2fbff;text-shadow:0 1px 3px #3a7ab0,0 0 6px #fff;}
+.gem.st-ice .face{filter:brightness(.72) saturate(.72);}
+.gem.st-ice .ov::after{content:"❄";font-size:clamp(15px,5vw,24px);position:relative;
+  text-shadow:0 0 8px #fff,0 1px 3px #3a7ab0;}
+/* 黑雾：连续区域覆盖 */
+.gem.st-fog .ov{display:flex;
+  background:radial-gradient(circle at 40% 35%,rgba(70,80,105,.96),rgba(22,28,44,.98) 70%);
+  border:1px solid #414d68;color:#c9d2e6;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.8);}
 .gem.st-fog .face{visibility:hidden;}
-.gem.st-fog .ov::after{content:"🌫️";}
-.gem.st-fog.clearing .ov{animation:fogOut .4s forwards;}
-@keyframes fogOut{to{opacity:0;transform:scale(.4);}}
+.gem.st-fog .ov::after{content:"🌫️";font-size:clamp(15px,5vw,24px);}
+.gem.st-fog.clearing .ov{animation:fogOut .5s forwards;}
+@keyframes fogOut{to{opacity:0;transform:scale(.35);}}
+/* 障碍覆盖层通用 */
+.ov{position:absolute;inset:2px;border-radius:11px;display:none;align-items:center;justify-content:center;
+  font-size:clamp(15px,5vw,24px);pointer-events:none;z-index:5;}
 
 /* 全屏特效层 */
 .fx-layer{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;}
-.fly-hero{position:absolute;left:0;top:0;font-size:64px;line-height:1;
+.fly-hero{position:absolute;left:0;top:0;font-size:66px;line-height:1;
   filter:drop-shadow(0 6px 14px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(230,57,70,.8));}
-.fly-sun{position:absolute;left:0;top:0;font-size:72px;line-height:1;
+.fly-sun{position:absolute;left:0;top:0;font-size:74px;line-height:1;
   filter:drop-shadow(0 0 24px rgba(255,196,61,.95));}
-.sun-rays{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;
-  background:conic-gradient(from 0deg,rgba(255,196,61,.55),transparent 12%,rgba(255,196,61,.55) 25%,transparent 37%,
-    rgba(255,196,61,.55) 50%,transparent 62%,rgba(255,196,61,.55) 75%,transparent 87%,rgba(255,196,61,.55));
-  animation:raysSpin 1.2s linear infinite;mix-blend-mode:screen;}
+.sun-rays{position:absolute;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(255,196,61,.6),transparent 12%,rgba(255,196,61,.6) 25%,transparent 37%,
+    rgba(255,196,61,.6) 50%,transparent 62%,rgba(255,196,61,.6) 75%,transparent 87%,rgba(255,196,61,.6));
+  animation:raysSpin 1s linear infinite;mix-blend-mode:screen;}
 @keyframes raysSpin{to{transform:rotate(360deg)}}
-.laser{position:absolute;height:6px;transform-origin:left center;border-radius:6px;
-  background:linear-gradient(90deg,#fff,#ff2d2d,rgba(255,45,45,0));box-shadow:0 0 18px 4px rgba(255,45,45,.9);}
+/* 超人目标区域高亮框 */
+.target-zone{position:absolute;border:3px dashed #ff3b3b;border-radius:14px;opacity:0;
+  box-shadow:0 0 24px #ff3b3b,inset 0 0 24px rgba(255,59,59,.4);pointer-events:none;transition:opacity .35s;}
+.target-zone.active{opacity:1;animation:zonePulse .55s infinite alternate;}
+@keyframes zonePulse{to{box-shadow:0 0 42px #ff3b3b,inset 0 0 36px rgba(255,59,59,.65);}}
+.gem.doomed .face{animation:doom .55s infinite alternate;}
+@keyframes doom{to{filter:brightness(1.6) saturate(1.35);box-shadow:inset 0 0 0 3px #ff3b3b,0 0 20px #ff3b3b;}}
+/* 阳光目标光圈 */
+.sun-target{position:absolute;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,220,90,.55),rgba(255,196,61,0) 70%);transition:opacity .4s;}
+.sun-target.active{opacity:1;animation:sunPulse .7s infinite alternate;}
+@keyframes sunPulse{to{transform:scale(1.18);opacity:.75;}}
+.laser{position:absolute;height:8px;transform-origin:left center;border-radius:8px;
+  background:linear-gradient(90deg,#fff,#ff2d2d,rgba(255,45,45,0));box-shadow:0 0 20px 5px rgba(255,45,45,.95);}
 .screen-flash{position:absolute;inset:0;background:#fff;opacity:0;}
 .float-score{position:absolute;font-size:22px;font-weight:900;color:#ffd166;
   text-shadow:0 2px 6px #000,0 0 12px var(--gold);pointer-events:none;}
@@ -213,6 +233,9 @@ body{
 .combo-banner{position:absolute;z-index:46;font-weight:900;pointer-events:none;
   background:linear-gradient(90deg,#ff4d4d,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent;
   text-shadow:0 0 20px rgba(255,196,61,.5);}
+.world-tip{position:fixed;left:50%;top:44%;transform:translateX(-50%);z-index:75;pointer-events:none;
+  font-size:clamp(20px,6vw,30px);font-weight:900;color:#fff;
+  text-shadow:0 3px 10px #000,0 0 18px rgba(120,180,255,.9);white-space:nowrap;}
 /* 大涨报喜 */
 .celebrate{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;display:none;}
 .celebrate.show{display:block;}
@@ -272,19 +295,11 @@ body{
   </div>
 
   <div class="pricebar">
-    <div class="pRow">
-      <span class="pdot"></span>
-      <span class="plabel">CONS 实时价</span>
-      <span class="pval" id="pVal">$--</span>
-      <span class="pchg" id="pChg">--</span>
-      <span class="ptime" id="pTime">更新中</span>
-    </div>
-    <div class="pDetail" id="pDetail">
-      <span class="pdItem">1时 <b id="pC1">--</b></span>
-      <span class="pdItem">6时 <b id="pC6">--</b></span>
-      <span class="pdItem hi">24时 <b id="pC24">--</b></span>
-      <span class="pdTip" id="pTip">主显示为24小时涨跌</span>
-    </div>
+    <span class="pdot"></span>
+    <span class="plabel">CONS 实时价</span>
+    <span class="pval" id="pVal">$--</span>
+    <span class="pchg" id="pChg">--</span>
+    <span class="ptime" id="pTime">更新中</span>
   </div>
 
   <div class="hud">
@@ -314,7 +329,7 @@ body{
   <div class="board-wrap">
     <div class="board" id="board"></div>
   </div>
-  <div class="foot">滑动交换，三个连成一线消除 · 四连出激光块（炸整行/列）· 五连出🌈万能块（清全屏同色）<br>答对霸天虎问题召唤领航人 · 进度自动保存 · 价格来自官网同源数据</div>
+  <div class="foot">滑动交换，三个连成一线消除 · 四连出激光块（炸整行/列）· 五连出🌈万能块（清全屏同色）<br>消除雾区边缘可缩小黑雾，久不碰雾则会扩散 · 答对问题召唤领航人 · 进度自动保存</div>
 </div>
 
 <div class="fx-layer" id="fxLayer"></div>
@@ -365,7 +380,7 @@ body{
 
 <script>
 /* ==================== 配置 ==================== */
-const ROWS=8, COLS=8;
+const ROWS=7, COLS=7;
 const FACES=['🐸','🦊','🐤','🐱','🐻','🦛'];
 const ANIMAL_SVG=[
 `<svg viewBox="0 0 64 64"><defs><radialGradient id="z0" cx="34%" cy="26%"><stop offset="0" stop-color="#b6f58c"/><stop offset="1" stop-color="#2f9e1e"/></radialGradient></defs><circle cx="17" cy="19" r="10.5" fill="url(#z0)"/><circle cx="47" cy="19" r="10.5" fill="url(#z0)"/><ellipse cx="32" cy="38" rx="26" ry="22" fill="url(#z0)"/><circle cx="17" cy="19" r="6.6" fill="#fff"/><circle cx="47" cy="19" r="6.6" fill="#fff"/><circle cx="18.5" cy="20" r="3.3" fill="#17330f"/><circle cx="48.5" cy="20" r="3.3" fill="#17330f"/><circle cx="19.8" cy="18.7" r="1.3" fill="#fff"/><circle cx="49.8" cy="18.7" r="1.3" fill="#fff"/><path d="M23 41 Q32 50 41 41" fill="none" stroke="#1a5c12" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="12.5" cy="34" rx="4" ry="2.3" fill="#ff7a7a" opacity=".5"/><ellipse cx="51.5" cy="34" rx="4" ry="2.3" fill="#ff7a7a" opacity=".5"/></svg>`,
@@ -388,14 +403,15 @@ const QUIZ=[
   {q:'四个相同连成一线会生成什么？',o:['普通方块','激光块','万能块','消失'],a:1},
   {q:'五个相同连成一线生成的万能块能清除什么？',o:['整行','整列','全屏同色','一个方块'],a:2},
 ];
+/* 7x7 = 49 格，障碍数相应下调 */
 const LEVELS=[
-  {moves:24,kinds:5,goals:[{k:'collect',kind:0,need:12}],lock:0,ice:0,fog:0},
-  {moves:26,kinds:5,goals:[{k:'collect',kind:1,need:14},{k:'collect',kind:2,need:12}],lock:5,ice:0,fog:0},
-  {moves:28,kinds:6,goals:[{k:'ice',need:6}],lock:0,ice:6,fog:0},
-  {moves:30,kinds:6,goals:[{k:'collect',kind:3,need:16},{k:'fog',need:6}],lock:4,ice:0,fog:6},
-  {moves:32,kinds:6,goals:[{k:'ice',need:6},{k:'fog',need:6},{k:'collect',kind:4,need:16}],lock:5,ice:5,fog:6},
+  {moves:24,kinds:5,goals:[{k:'collect',kind:0,need:10}],lock:0,ice:0,fog:0},
+  {moves:26,kinds:5,goals:[{k:'collect',kind:1,need:12},{k:'collect',kind:2,need:10}],lock:4,ice:0,fog:0},
+  {moves:28,kinds:6,goals:[{k:'ice',need:5}],lock:0,ice:5,fog:0},
+  {moves:30,kinds:6,goals:[{k:'collect',kind:3,need:14},{k:'fog',need:6}],lock:3,ice:0,fog:8},
+  {moves:32,kinds:6,goals:[{k:'ice',need:5},{k:'fog',need:6},{k:'collect',kind:4,need:14}],lock:4,ice:5,fog:9},
 ];
-const SAVE_KEY='bth_match3_save_v2';
+const SAVE_KEY='bth_match3_save_v3';
 
 /* ==================== 状态 ==================== */
 let board=[], gemMap=new Map(), idSeq=0;
@@ -403,6 +419,7 @@ let level=1, score=0, moves=0, goals=[], kinds=5;
 let busy=false, sel=null, countSuper=1, countSun=2, cfg=LEVELS[0];
 let pendingSkill=null, playerName='';
 let soundOn=true, bgmOn=true;
+let fogMax=0, fogIdle=0, fogTouchedThisMove=false;
 
 const $=id=>document.getElementById(id);
 const boardEl=$('board'), fxLayer=$('fxLayer');
@@ -414,6 +431,7 @@ $('bthAvatar').addEventListener('error',()=>{$('bthAvatar').style.display='none'
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function inb(r,c){return r>=0&&r<ROWS&&c>=0&&c<COLS;}
 function makeGem(kind,state){return {id:++idSeq,kind,state:state||null,special:null,spawnR:null};}
+const fogKey=(r,c)=>r+','+c;
 
 /* ==================== 音效 / BGM (Web Audio API) ==================== */
 let audioCtx=null, bgmTimer=null, bgmStep=0;
@@ -452,11 +470,12 @@ const SFX={
   swap(){ tone(330,.07,'sine',.05); },
   bad(){ tone(180,.12,'square',.05); },
   special(){ [523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.06)); },
-  laser(){ noise(.5,.16); tone(120,.5,'sawtooth',.08); tone(700,.3,'square',.05,.1); },
-  sun(){ [392,494,587,784].forEach((f,i)=>tone(f,.5,'sine',.06,i*.05)); },
+  laser(){ noise(.7,.16); tone(120,.7,'sawtooth',.08); tone(700,.4,'square',.05,.1); },
+  sun(){ [392,494,587,784].forEach((f,i)=>tone(f,.6,'sine',.06,i*.06)); },
   win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.09,i*.09)); },
   lose(){ [400,330,262].forEach((f,i)=>tone(f,.3,'sine',.07,i*.12)); },
-  click(){ tone(600,.05,'sine',.04); }
+  click(){ tone(600,.05,'sine',.04); },
+  fog(){ tone(150,.5,'sawtooth',.06); noise(.4,.1); }
 };
 const BGM_NOTES=[262,330,392,523,392,330,294,349,440,587,440,349,330,392,494,659];
 function startBgm(){
@@ -483,9 +502,7 @@ function saveGame(){
     localStorage.setItem(SAVE_KEY,JSON.stringify(st));
   }catch(e){}
 }
-function loadSave(){
-  try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(e){return null;}
-}
+function loadSave(){ try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(e){return null;} }
 function applySave(st){
   level=st.level||1; score=st.score||0; moves=st.moves||0; kinds=st.kinds||5;
   goals=(st.goals||[]).map(g=>({...g}));
@@ -498,12 +515,11 @@ function applySave(st){
   }));
   // 兼容旧存档尺寸
   if(board.length!==ROWS||board[0].length!==COLS){ initLevel(); return; }
+  fogMax=board.flat().filter(g=>g&&g.state==='fog').length; fogIdle=0;
   gemMap.forEach(el=>el.remove()); gemMap.clear();
   renderBoard(); updateHUD(); renderGoals(); updateSkills(); updatePlayer();
 }
-function updatePlayer(){
-  $('playerName').textContent=playerName||'未登录';
-}
+function updatePlayer(){ $('playerName').textContent=playerName||'未登录'; }
 $('btnLogin').onclick=()=>{ initAudio(); SFX.click(); $('loginInput').value=playerName||''; $('mLogin').classList.add('show'); };
 $('loginCancel').onclick=()=>{$('mLogin').classList.remove('show');};
 $('loginOk').onclick=()=>{
@@ -518,11 +534,12 @@ function levelCfg(){
   if(level<=LEVELS.length) return LEVELS[level-1];
   const base=LEVELS[LEVELS.length-1];
   return {moves:base.moves+4,kinds:6,
-    goals:[{k:'ice',need:8},{k:'fog',need:8},{k:'collect',kind:(level%6),need:20}],lock:6,ice:7,fog:8};
+    goals:[{k:'ice',need:5},{k:'fog',need:6},{k:'collect',kind:(level%6),need:16}],lock:4,ice:5,fog:10};
 }
 function initLevel(){
   cfg=levelCfg(); kinds=cfg.kinds;
   moves=cfg.moves; countSuper=1; countSun=2; busy=false; sel=null;
+  fogIdle=0; fogTouchedThisMove=false;
   goals=cfg.goals.map(g=>({...g,got:0,done:false}));
   genBoard();
   gemMap.forEach(el=>el.remove()); gemMap.clear();
@@ -549,8 +566,52 @@ function genBoard(){
   shuffle(cells);let idx=0;
   for(let i=0;i<cfg.lock;i++){const[r,c]=cells[idx++];board[r][c].state='lock';}
   for(let i=0;i<cfg.ice;i++){const[r,c]=cells[idx++];board[r][c].state='ice';}
-  for(let i=0;i<cfg.fog;i++){const[r,c]=cells[idx++];board[r][c].state='fog';}
+  // 黑雾：连续区域（从中心附近 BFS 扩散），替代原先的零散单格
+  genFogArea(cfg.fog);
   let g=0;while(!hasValidMove()&&g++<100)reshuffle();
+}
+function genFogArea(n){
+  fogMax=0;
+  if(n<=0)return;
+  const sr=Math.floor(ROWS/2)+(Math.random()<.5?0:-1), sc=Math.floor(COLS/2)+(Math.random()<.5?0:-1);
+  const q=[[Math.max(0,sr),Math.max(0,sc)]], seen=new Set([fogKey(Math.max(0,sr),Math.max(0,sc))]);
+  let placed=0, guard=0;
+  while(q.length&&placed<n&&guard++<200){
+    const [r,c]=q.shift();
+    if(board[r][c]&&!board[r][c].state){board[r][c].state='fog';placed++;fogMax++;}
+    const dirs=shuffle([[1,0],[-1,0],[0,1],[0,-1]]);
+    for(const [dr,dc] of dirs){
+      const nr=r+dr,nc=c+dc,k=fogKey(nr,nc);
+      if(inb(nr,nc)&&!seen.has(k)){seen.add(k);q.push([nr,nc]);}
+    }
+  }
+}
+
+/* ==================== 雾区：扩散 / 缩小 ==================== */
+function fogCellsNow(){const a=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]&&board[r][c].state==='fog')a.push([r,c]);return a;}
+function spreadFog(){
+  const cells=fogCellsNow();if(!cells.length)return 0;
+  const edge=new Set();
+  for(const [r,c] of cells)for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const nr=r+dr,nc=c+dc;if(!inb(nr,nc))continue;const g=board[nr][nc];
+    if(g&&!g.state)edge.add(fogKey(nr,nc));
+  }
+  const cap=Math.max(fogMax+2, cells.length+2);       // 上限，防止无限扩散
+  let canAdd=Math.max(0,cap-cells.length);
+  const arr=[...edge];shuffle(arr);
+  const add=Math.min(2,canAdd,arr.length);let n=0;
+  for(let i=0;i<add;i++){
+    const [r,c]=arr[i].split(',').map(Number);
+    if(board[r][c]&&!board[r][c].state){board[r][c].state='fog';n++;}
+  }
+  if(n){renderBoard();updateSkills();SFX.fog();worldTip('🌫️ 黑雾扩散了！');}
+  return n;
+}
+function worldTip(txt){
+  const d=document.createElement('div');d.className='world-tip';d.textContent=txt;document.body.appendChild(d);
+  d.animate([{transform:'translateX(-50%) scale(.5)',opacity:0},{transform:'translateX(-50%) scale(1.1)',opacity:1,offset:.25},
+    {transform:'translateX(-50%) scale(1)',opacity:1,offset:.7},{transform:'translateX(-50%) scale(1.1) translateY(-30px)',opacity:0}],
+    {duration:1500,easing:'ease-out'}).onfinish=()=>d.remove();
 }
 
 /* ==================== 匹配检测（含4连5连特殊块） ==================== */
@@ -562,8 +623,7 @@ function kindAt(r,c){
 }
 function findMatches(){
   const set=new Set();
-  const specials=[]; // {r,c,type}
-  // 横
+  const specials=[];
   for(let r=0;r<ROWS;r++){
     let run=1;
     for(let c=1;c<=COLS;c++){
@@ -577,7 +637,6 @@ function findMatches(){
       }
     }
   }
-  // 竖
   for(let c=0;c<COLS;c++){
     let run=1;
     for(let r=1;r<=ROWS;r++){
@@ -591,7 +650,6 @@ function findMatches(){
       }
     }
   }
-  // 同一格横竖都成4/5 → 升级为 rainbow
   const byKey={};
   specials.forEach(s=>{const k=s.r+','+s.c;(byKey[k]=byKey[k]||[]).push(s);});
   const finalSpecials=[];
@@ -632,21 +690,16 @@ function expandClear(cellList){
     const g=board[r][c];
     if(!g||!g.special) continue;
     let more=[];
-    if(g.special==='row'){
-      for(let cc=0;cc<COLS;cc++)more.push([r,cc]);
-    }else if(g.special==='col'){
-      for(let rr=0;rr<ROWS;rr++)more.push([rr,c]);
-    }else if(g.special==='rainbow'){
+    if(g.special==='row'){ for(let cc=0;cc<COLS;cc++)more.push([r,cc]); }
+    else if(g.special==='col'){ for(let rr=0;rr<ROWS;rr++)more.push([rr,c]); }
+    else if(g.special==='rainbow'){
       const color=g.kind;
       for(let rr=0;rr<ROWS;rr++)for(let cc=0;cc<COLS;cc++){
         const gg=board[rr][cc];
         if(gg&&gg.kind===color&&gg.state!=='ice'&&gg.state!=='fog') more.push([rr,cc]);
       }
     }
-    for(const [rr,cc] of more){
-      const k=rr+','+cc;
-      if(!result.has(k)){result.add(k);queue.push([rr,cc]);}
-    }
+    for(const [rr,cc] of more){const k=rr+','+cc;if(!result.has(k)){result.add(k);queue.push([rr,cc]);}}
   }
   return [...result].map(k=>k.split(',').map(Number));
 }
@@ -671,26 +724,26 @@ function renderBoard(){
     if(g.state)cls+=' st-'+g.state;
     if(g.special)cls+=' sp-'+g.special;
     if(sel&&sel.r===r&&sel.c===c)cls+=' sel';
+    if(el.classList.contains('doomed'))cls+=' doomed';
+    if(el.classList.contains('clearing'))cls+=' clearing';
     el.className=cls;
     const txtEl=el.querySelector('.txt');
     if(txtEl.dataset.k!==String(g.kind)){txtEl.innerHTML=ANIMAL_SVG[g.kind];txtEl.dataset.k=String(g.kind);}
     const badge=el.querySelector('.spbadge');
     badge.textContent=g.special==='row'?'↔':g.special==='col'?'↕':'';
-    el.querySelector('.ov').textContent=g.state==='lock'?'🔒':g.state==='ice'?'🧊':'';
+    el.querySelector('.ov').textContent=g.state==='lock'?'🔒':'';
   }
   const alive=new Set();board.flat().forEach(g=>{if(g)alive.add(g.id);});
   for(const[id,el]of gemMap){if(!alive.has(id)){el.remove();gemMap.delete(id);}}
 }
-function updateHUD(){
-  $('hLevel').textContent=level;$('hScore').textContent=score;$('hMoves').textContent=moves;
-}
+function updateHUD(){ $('hLevel').textContent=level;$('hScore').textContent=score;$('hMoves').textContent=moves; }
 function renderGoals(){
   const box=$('goals');box.innerHTML='';
   goals.forEach((g,i)=>{
     const d=document.createElement('div');d.className='goal'+(g.done?' done':'');d.dataset.idx=i;
     let icon,txt;
     if(g.k==='collect'){icon=ANIMAL_SVG[g.kind];txt='收集 '+g.need;}
-    else if(g.k==='ice'){icon='🧊';txt='破冰 '+g.need;}
+    else if(g.k==='ice'){icon='❄️';txt='破冰 '+g.need;}
     else{icon='🌫️';txt='驱雾 '+g.need;}
     d.innerHTML='<span class="gi">'+icon+'</span><span>'+txt+'</span><span class="gp">'+Math.min(g.got,g.need)+'/'+g.need+'</span>';
     box.appendChild(d);
@@ -723,7 +776,7 @@ function cellFromEvent(e){
   const b=boardEl.getBoundingClientRect();
   const x=e.clientX-b.left,y=e.clientY-b.top;
   if(x<0||y<0||x>b.width||y>b.height)return null;
-  return{r:Math.floor(y/b.height*ROWS),c:Math.floor(x/b.width*COLS)};
+  return{r:Math.min(ROWS-1,Math.floor(y/b.height*ROWS)),c:Math.min(COLS-1,Math.floor(x/b.width*COLS))};
 }
 
 async function trySwap(a,b){
@@ -732,9 +785,9 @@ async function trySwap(a,b){
     const el=gemMap.get(board[b.r][b.c]&&board[b.r][b.c].id);
     if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),300);}SFX.bad();return;
   }
-  busy=true;SFX.swap();
+  busy=true;fogTouchedThisMove=false;SFX.swap();
   swapData(a,b);renderBoard();
-  await sleep(280);
+  await sleep(300);
   let m=findMatches();
   if(!m.set.size){
     swapData(a,b);renderBoard();
@@ -768,18 +821,18 @@ function burstAt(r,c,kind){
     const col=BURST_COLORS[(kind+i)%BURST_COLORS.length];
     p.style.background=col;p.style.boxShadow='0 0 9px '+col;
     p.style.left=x+'px';p.style.top=y+'px';fxLayer.appendChild(p);
-    const ang=Math.random()*Math.PI*2,dist=28+Math.random()*50;
+    const ang=Math.random()*Math.PI*2,dist=28+Math.random()*52;
     p.animate([
       {transform:'translate(-50%,-50%) scale(1.2)',opacity:1},
       {transform:'translate('+(Math.cos(ang)*dist-50)+'%,'+(Math.sin(ang)*dist-50)+'%) scale(0)',opacity:0}
-    ],{duration:440+Math.random()*200,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove();
+    ],{duration:520+Math.random()*220,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove();
   }
   const ring=document.createElement('div');ring.className='burst-ring';
   ring.style.left=(x-8)+'px';ring.style.top=(y-8)+'px';ring.style.width='16px';ring.style.height='16px';
   fxLayer.appendChild(ring);
-  ring.animate([{transform:'scale(.3)',opacity:.95},{transform:'scale(4.6)',opacity:0}],{duration:430,easing:'ease-out'}).onfinish=()=>ring.remove();
+  ring.animate([{transform:'scale(.3)',opacity:.95},{transform:'scale(4.6)',opacity:0}],{duration:500,easing:'ease-out'}).onfinish=()=>ring.remove();
 }
-function flyStar(from,idx,icon){
+function flyStar(from,idx){
   const ge=goalEl(idx);if(!ge)return;
   const b=ge.getBoundingClientRect();
   const to={x:b.left+b.width/2,y:b.top+b.height/2};
@@ -791,7 +844,7 @@ function flyStar(from,idx,icon){
     {transform:'translate('+(dx*.25-50)+'%,'+(dy*.1-50-45)+'%) scale(1.7) rotate(130deg)',opacity:1,offset:.3},
     {transform:'translate('+(dx*.72-50)+'%,'+(dy*.72-50-25)+'%) scale(1.2) rotate(250deg)',opacity:1,offset:.7},
     {transform:'translate('+(dx-50)+'%,'+(dy-50)+'%) scale(.25) rotate(380deg)',opacity:0}
-  ],{duration:660,easing:'ease-in-out'});
+  ],{duration:720,easing:'ease-in-out'});
   anim.onfinish=()=>{
     s.remove();
     ge.classList.remove('hit');void ge.offsetWidth;ge.classList.add('hit');
@@ -810,7 +863,7 @@ function comboBanner(combo){
     {transform:'translateX(-50%) scale(1.18) rotate(3deg)',opacity:1,offset:.3},
     {transform:'translateX(-50%) scale(1) rotate(0deg)',opacity:1,offset:.62},
     {transform:'translateX(-50%) scale(1.1) translateY(-24px)',opacity:0}
-  ],{duration:940,easing:'ease-out'}).onfinish=()=>d.remove();
+  ],{duration:1000,easing:'ease-out'}).onfinish=()=>d.remove();
 }
 function floatText(n,txt){
   const b=boardEl.getBoundingClientRect();
@@ -830,13 +883,13 @@ function breakAround(cells){
       if(g.state==='lock')g.state=null;
       else if(g.state==='ice'){
         let idx=-1;goals.forEach((go,i)=>{if(go.k==='ice'){go.got++;idx=i;}});
-        if(idx>=0&&goals[idx].got<=goals[idx].need)stars.push({from:cellScreen(nr,nc),idx,icon:'🧊'});
+        if(idx>=0&&goals[idx].got<=goals[idx].need)stars.push({from:cellScreen(nr,nc),idx});
         g.state=null;
       }
       else if(g.state==='fog'){
         let idx=-1;goals.forEach((go,i)=>{if(go.k==='fog'){go.got++;idx=i;}});
-        if(idx>=0&&goals[idx].got<=goals[idx].need)stars.push({from:cellScreen(nr,nc),idx,icon:'🌫️'});
-        g.state=null;
+        if(idx>=0&&goals[idx].got<=goals[idx].need)stars.push({from:cellScreen(nr,nc),idx});
+        g.state=null;fogTouchedThisMove=true;
       }
     }
   }
@@ -859,22 +912,28 @@ async function resolve(first){
       }
     }
     if(pendingSpecials.length){SFX.special();floatText(pendingSpecials.length,'✨ 特殊块!');}
-    // 扩展特殊块触发范围
     cells=expandClear(cells);
-    // 收集目标增量（星光来源）
     const starTasks=[];
     for(const[r,c]of cells){
       const g=board[r][c];if(!g)continue;
       goals.forEach((go,i)=>{
         if(go.k==='collect'&&go.kind===g.kind){
           go.got++;
-          if(go.got<=go.need)starTasks.push({from:cellScreen(r,c),idx:i,icon:FACES[g.kind]});
+          if(go.got<=go.need)starTasks.push({from:cellScreen(r,c),idx:i});
         }
       });
+      // 关键修复：激光横扫/竖扫直接删除的冰块、黑雾也必须计数，否则出现"棋盘无冰但任务未完成"死局
+      if(g.state==='ice'){
+        let idx=-1;goals.forEach((go,i)=>{if(go.k==='ice'){go.got++;idx=i;}});
+        if(idx>=0&&goals[idx].got<=goals[idx].need)starTasks.push({from:cellScreen(r,c),idx});
+      }else if(g.state==='fog'){
+        let idx=-1;goals.forEach((go,i)=>{if(go.k==='fog'){go.got++;idx=i;}});
+        if(idx>=0&&goals[idx].got<=goals[idx].need)starTasks.push({from:cellScreen(r,c),idx});
+        fogTouchedThisMove=true;
+      }
     }
     breakAround(cells).forEach(s=>starTasks.push(s));
     score+=cells.length*10*combo;updateHUD();renderGoals();
-    // === 视觉冲击 ===
     if(combo>=2||cells.length>=5)shakeBoard();
     for(const[r,c]of cells){
       const g=board[r][c];if(!g)continue;
@@ -882,23 +941,20 @@ async function resolve(first){
       const el=gemMap.get(g.id);if(el)el.classList.add('pop');
     }
     if(combo>=2)comboBanner(combo);
-    starTasks.forEach((t,i)=>setTimeout(()=>flyStar(t.from,t.idx,t.icon),Math.min(i*40,300)));
-    await sleep(480);
-    // 移除
+    starTasks.forEach((t,i)=>setTimeout(()=>flyStar(t.from,t.idx),Math.min(i*45,340)));
+    await sleep(620);   // 放慢，看得清消除
     for(const[r,c]of cells){
       const g=board[r][c];if(!g)continue;
       const el=gemMap.get(g.id);if(el){el.remove();gemMap.delete(g.id);}
       board[r][c]=null;
     }
     collapse();renderBoard();
-    // 应用新特殊块
     for(const ps of pendingSpecials){
-      let found=null;
-      board.flat().forEach(g=>{if(g&&g.id===ps.id)found=g;});
+      let found=null;board.flat().forEach(g=>{if(g&&g.id===ps.id)found=g;});
       if(found){found.special=ps.type;found.state=null;}
     }
     renderBoard();
-    await sleep(380);
+    await sleep(480);   // 放慢下落
     m=findMatches();
   }
   setTimeout(()=>{$('hCombo').textContent='0';},700);
@@ -915,8 +971,25 @@ function collapse(){
 }
 
 /* ==================== 胜负 ==================== */
+function settleGoals(){
+  // 兜底：棋盘已无某障碍则任务直接完成，杜绝卡死
+  const iceLeft=board.flat().some(x=>x&&x.state==='ice');
+  const fogLeft=board.flat().some(x=>x&&x.state==='fog');
+  goals.forEach(g=>{
+    if(g.k==='ice'&&!iceLeft)g.got=Math.max(g.got,g.need);
+    if(g.k==='fog'&&!fogLeft)g.got=Math.max(g.got,g.need);
+    if(g.got>=g.need)g.done=true;
+  });
+}
 function postMove(){
-  goals.forEach(g=>{if(g.got>=g.need)g.done=true;});
+  settleGoals();
+  // 雾扩散：本步若完全没碰雾，累计空闲；连续 2 步则扩散一次
+  const hasFogGoal=goals.some(g=>g.k==='fog'&&!g.done);
+  if(hasFogGoal&&fogCellsNow().length){
+    if(fogTouchedThisMove) fogIdle=0;
+    else if(++fogIdle>=2){ spreadFog(); fogIdle=0; }
+  }
+  fogTouchedThisMove=false;
   renderGoals();updateSkills();saveGame();
   if(goals.every(g=>g.done)){winLevel();return;}
   if(moves<=0){loseLevel();return;}
@@ -962,7 +1035,7 @@ function askSkill(kind){
   $('mQuiz').classList.add('show');
 }
 async function doSkill(kind){
-  if(busy)return;busy=true;initAudio();
+  if(busy)return;busy=true;initAudio();fogTouchedThisMove=false;
   if(kind==='super'){
     countSuper--;
     let best=null,bestScore=-1;
@@ -976,28 +1049,35 @@ async function doSkill(kind){
     for(const[r,c]of cells){
       const g=board[r][c];if(!g)continue;
       if(g.state==='ice')goals.forEach(go=>{if(go.k==='ice')go.got++;});
-      if(g.state==='fog')goals.forEach(go=>{if(go.k==='fog')go.got++;});
+      if(g.state==='fog'){goals.forEach(go=>{if(go.k==='fog')go.got++;});fogTouchedThisMove=true;}
     }
     score+=cells.length*15;
     clearCells(cells);await afterClear();
     tip('⚡ 超人激光击碎了一片区域！');
   }else{
     countSun--;
-    const fogCells=[];
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]&&board[r][c].state==='fog')fogCells.push([r,c]);
-    shuffle(fogCells);const center=fogCells[0]||[0,0];
+    // 选雾最密集处为中心，照亮 3x3 内的雾格
+    let best=null,bestN=-1;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+        const nr=r+dr,nc=c+dc;if(inb(nr,nc)&&board[nr][nc]&&board[nr][nc].state==='fog')n++;
+      }
+      if(n>bestN){bestN=n;best=[r,c];}
+    }
+    if(!best)best=[Math.floor(ROWS/2),Math.floor(COLS/2)];
     const lit=[];
     for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
-      const r=center[0]+dr,c=center[1]+dc;
+      const r=best[0]+dr,c=best[1]+dc;
       if(inb(r,c)&&board[r][c]&&board[r][c].state==='fog')lit.push([r,c]);
     }
-    await animateSun(center,lit);SFX.sun();
+    await animateSun(best,lit);SFX.sun();
     for(const[r,c]of lit){const g=board[r][c];if(g&&g.state==='fog'){g.state=null;goals.forEach(go=>{if(go.k==='fog')go.got++;});}}
+    if(lit.length)fogTouchedThisMove=true;
     score+=lit.length*15;renderBoard();renderGoals();updateHUD();
     tip('☀️ 阳光驱散了 '+lit.length+' 格黑雾！');
   }
   updateSkills();busy=false;
-  goals.forEach(g=>{if(g.got>=g.need)g.done=true;});renderGoals();saveGame();
+  settleGoals();renderGoals();saveGame();
   if(goals.every(g=>g.done))winLevel();
 }
 function clearCells(cells){
@@ -1009,13 +1089,13 @@ function clearCells(cells){
   collapse();renderBoard();updateHUD();
 }
 async function afterClear(){
-  await sleep(300);
+  await sleep(320);
   let m=findMatches(),g=0;
   while(m.set.size&&g++<20){await resolve(m);m=findMatches();}
 }
 $('btnRestart').onclick=()=>{initAudio();SFX.click();showMsg('🔄','重开本关','当前关卡进度会重置，得分保留。确定重开吗？','确定重开',()=>initLevel(),'取消',()=>{});};
 
-/* ==================== 动画：超人 ==================== */
+/* ==================== 动画：超人（飞行→悬停→激光标区→消除→飞走，约5秒） ==================== */
 function cellCenter(r,c){
   const el=gemMap.get(board[r][c]&&board[r][c].id);
   const b=(el||boardEl.children[r*COLS+c]).getBoundingClientRect();
@@ -1026,49 +1106,77 @@ function animateSuper(cells){
     fxLayer.innerHTML='';
     const hero=document.createElement('div');hero.className='fly-hero';hero.textContent='🦸';fxLayer.appendChild(hero);
     const mid=cells[Math.floor(cells.length/2)];const{x,y}=cellCenter(mid[0],mid[1]);
+    // 目标区域高亮框
+    let minR=99,maxR=-1,minC=99,maxC=-1;
+    cells.forEach(([r,c])=>{minR=Math.min(minR,r);maxR=Math.max(maxR,r);minC=Math.min(minC,c);maxC=Math.max(maxC,c);});
+    const p0=cellCenter(minR,minC), p1=cellCenter(maxR,maxC);
+    const cw=(boardEl.getBoundingClientRect().width)/COLS;
+    const zone=document.createElement('div');zone.className='target-zone';
+    zone.style.left=(p0.x-cw/2-4)+'px';zone.style.top=(p0.y-cw/2-4)+'px';
+    zone.style.width=(p1.x-p0.x+cw+8)+'px';zone.style.height=(p1.y-p0.y+cw+8)+'px';
+    fxLayer.appendChild(zone);
     const W=window.innerWidth;
     const anim=hero.animate([
-      {transform:'translate(-90px,-90px) scale(.55) rotate(-12deg)',offset:0},
-      {transform:'translate('+((W+x)/2)+'px,'+(y-170)+'px) scale(1.1) rotate(8deg)',offset:.45},
-      {transform:'translate('+(x-32)+'px,'+(y-32)+'px) scale(1.25) rotate(0deg)',offset:.62},
-      {transform:'translate('+(x-32)+'px,'+(y-32)+'px) scale(1.25)',offset:.78},
-      {transform:'translate('+(W+90)+'px,'+(y-120)+'px) scale(.6) rotate(15deg)',offset:1}
-    ],{duration:2100,easing:'ease-in-out',fill:'forwards'});
-    setTimeout(()=>fireLaser(x,y),1250);
+      {transform:'translate(-90px,60px) scale(.5) rotate(-14deg)',offset:0},
+      {transform:'translate('+((W+x)/2)+'px,'+(y-210)+'px) scale(1.15) rotate(6deg)',offset:.34},
+      {transform:'translate('+(x-30)+'px,'+(y-52)+'px) scale(1.3) rotate(0deg)',offset:.5},
+      {transform:'translate('+(x-30)+'px,'+(y-68)+'px) scale(1.38) rotate(0deg)',offset:.62},
+      {transform:'translate('+(x-30)+'px,'+(y-52)+'px) scale(1.3) rotate(0deg)',offset:.72},
+      {transform:'translate('+(W+90)+'px,'+(y-140)+'px) scale(.6) rotate(14deg)',offset:1}
+    ],{duration:5000,easing:'ease-in-out',fill:'forwards'});
+    // 悬停时区域框亮起 + 目标格标红
+    setTimeout(()=>{
+      zone.classList.add('active');
+      cells.forEach(([r,c])=>{const g=board[r][c];const e=g&&gemMap.get(g.id);if(e)e.classList.add('doomed');});
+    },2200);
+    // 发射激光（停留更久）
+    setTimeout(()=>fireLaser(x,y),3200);
     anim.onfinish=()=>{fxLayer.innerHTML='';resolve();};
   });
 }
 function fireLaser(x,y){
   const flash=document.createElement('div');flash.className='screen-flash';fxLayer.appendChild(flash);
-  flash.animate([{opacity:0},{opacity:.75,offset:.15},{opacity:0}],{duration:420});
+  flash.animate([{opacity:0},{opacity:.8,offset:.12},{opacity:.35,offset:.5},{opacity:0}],{duration:1300});
   [0,Math.PI/2,Math.PI,Math.PI*1.5].forEach((a,i)=>{
     const L=document.createElement('div');L.className='laser';
-    L.style.left=x+'px';L.style.top=(y-3)+'px';L.style.width='8px';L.style.transform='rotate('+a+'rad) scaleX(1)';fxLayer.appendChild(L);
-    L.animate([{transform:'rotate('+a+'rad) scaleX(.1)',opacity:1},{transform:'rotate('+a+'rad) scaleX(1)',opacity:1,offset:.35},{transform:'rotate('+a+'rad) scaleX(1)',opacity:0}],{duration:520,delay:i*40,easing:'ease-out'});
+    L.style.left=x+'px';L.style.top=(y-4)+'px';L.style.width='10px';L.style.transform='rotate('+a+'rad) scaleX(1)';fxLayer.appendChild(L);
+    L.animate([{transform:'rotate('+a+'rad) scaleX(.1)',opacity:1},{transform:'rotate('+a+'rad) scaleX(1)',opacity:1,offset:.28},
+      {transform:'rotate('+a+'rad) scaleX(1)',opacity:1,offset:.7},{transform:'rotate('+a+'rad) scaleX(1)',opacity:0}],
+      {duration:1400,delay:i*50,easing:'ease-out'});
   });
   const b=boardEl.getBoundingClientRect();
   const ring=document.createElement('div');
-  ring.style.cssText='position:absolute;border-radius:18px;border:3px solid #ff2d2d;box-shadow:0 0 30px #ff2d2d;';
-  ring.style.left=(x-b.left-60)+'px';ring.style.top=(y-b.top-60)+'px';ring.style.width='120px';ring.style.height='120px';fxLayer.appendChild(ring);
-  ring.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(1.4)',opacity:0}],{duration:550});
-  setTimeout(()=>{if(flash.parentNode)flash.remove();},450);
+  ring.style.cssText='position:absolute;border-radius:18px;border:4px solid #ff2d2d;box-shadow:0 0 36px #ff2d2d;';
+  ring.style.left=(x-b.left-70)+'px';ring.style.top=(y-b.top-70)+'px';ring.style.width='140px';ring.style.height='140px';fxLayer.appendChild(ring);
+  ring.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(1.5)',opacity:0}],{duration:1400});
+  setTimeout(()=>{if(flash.parentNode)flash.remove();},1350);
 }
-/* ==================== 动画：阳光 ==================== */
+/* ==================== 动画：阳光（飞入→停留照射→雾逐格消散→飞走，约4.5秒） ==================== */
 function animateSun(center,lit){
   return new Promise(resolve=>{
     fxLayer.innerHTML='';const{x,y}=cellCenter(center[0],center[1]);const W=window.innerWidth;
+    const cw=(boardEl.getBoundingClientRect().width)/COLS;
+    const glow=document.createElement('div');glow.className='sun-target';
+    glow.style.left=(x-cw*1.6)+'px';glow.style.top=(y-cw*1.6)+'px';
+    glow.style.width=(cw*3.2)+'px';glow.style.height=(cw*3.2)+'px';fxLayer.appendChild(glow);
     const wrap=document.createElement('div');wrap.style.cssText='position:absolute;left:0;top:0;';
     const rays=document.createElement('div');rays.className='sun-rays';
     const sun=document.createElement('div');sun.className='fly-sun';sun.textContent='☀️';
     wrap.appendChild(rays);wrap.appendChild(sun);fxLayer.appendChild(wrap);
     const anim=wrap.animate([
-      {transform:'translate('+(W+80)+'px,-80px) scale(.4) rotate(0deg)',offset:0},
-      {transform:'translate('+(x+18)+'px,'+(y-18)+'px) scale(1) rotate(180deg)',offset:.5},
-      {transform:'translate('+(x+18)+'px,'+(y-18)+'px) scale(1.15) rotate(300deg)',offset:.68},
-      {transform:'translate('+(x+18)+'px,'+(y-18)+'px) scale(1.15) rotate(320deg)',offset:.82},
-      {transform:'translate(-90px,-80px) scale(.4) rotate(500deg)',offset:1}
-    ],{duration:2300,easing:'ease-in-out',fill:'forwards'});
-    setTimeout(()=>{lit.forEach(([r,c])=>{const g=board[r][c];if(!g)return;const el=gemMap.get(g.id);if(el)el.classList.add('clearing');});},1450);
+      {transform:'translate('+(W+90)+'px,-90px) scale(.4) rotate(0deg)',offset:0},
+      {transform:'translate('+(x+18)+'px,'+(y-22)+'px) scale(1.1) rotate(180deg)',offset:.4},
+      {transform:'translate('+(x+18)+'px,'+(y-22)+'px) scale(1.3) rotate(280deg)',offset:.55},
+      {transform:'translate('+(x+18)+'px,'+(y-22)+'px) scale(1.3) rotate(330deg)',offset:.76},
+      {transform:'translate(-90px,-90px) scale(.4) rotate(520deg)',offset:1}
+    ],{duration:4500,easing:'ease-in-out',fill:'forwards'});
+    setTimeout(()=>glow.classList.add('active'),1600);
+    // 雾格逐格渐隐，看得清照亮过程
+    setTimeout(()=>{
+      lit.forEach(([r,c],i)=>setTimeout(()=>{
+        const g=board[r][c];const e=g&&gemMap.get(g.id);if(e)e.classList.add('clearing');
+      },i*180));
+    },2400);
     anim.onfinish=()=>{fxLayer.innerHTML='';resolve();};
   });
 }
@@ -1084,47 +1192,33 @@ function showMsg(hero,title,body,btn1,fn1,btn2,fn2){
 function tip(text){showMsg('💡','提示',text,'知道啦',()=>{});}
 $('qCancel').onclick=()=>{$('mQuiz').classList.remove('show');};
 
-/* ==================== 实时价格（同源 price.json 优先） ==================== */
+/* ==================== 实时价格（同源 price.json，单一百分比=24时） ==================== */
 const PRICE_KEY='bth_last_price', REWARD_TS_KEY='bth_reward_ts', REWARD_THRESHOLD=1.0;
-let priceLoaded=false, pendingCelebrate=null;
+let pendingCelebrate=null;
 function fmtPrice(v){return '$'+(v<0.01?v.toFixed(6):v.toLocaleString('en-US',{maximumFractionDigits:4}));}
 function numPC(v){const n=parseFloat(v);return isNaN(n)?null:n;}
 function localGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function localSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 
-function setChgEl(el,v){
-  if(typeof v!=='number'){el.textContent='--';el.className='';return;}
-  el.textContent=(v>=0?'+':'')+v.toFixed(2)+'%';
-  el.className=(v>=0?'up':'down');
-}
-function applyPrice(price,chg,src,ts,win){
+function applyPrice(price,chg,src,ts){
   $('pVal').textContent=fmtPrice(price);
   if(typeof chg==='number'){
     $('pChg').textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';
     $('pChg').className='pchg '+(chg>=0?'up':'down');
   }
-  // 多时间窗口明细
-  const w=win||{};
-  setChgEl($('pC1'),w.chg1);
-  setChgEl($('pC6'),w.chg6);
-  setChgEl($('pC24'),typeof w.chg24==='number'?w.chg24:chg);
-  $('pTip').textContent='主显示24时涨跌'+(w.chg6>0&&w.chg24<0?' · 近6时反弹'+(w.chg1>0?'中':''):'');
   let t='刚刚更新';
   if(ts){const m=Math.floor((Date.now()/1000-ts)/60);if(m>0)t=m+'分钟前';}
   $('pTime').textContent=(src||'')+' · '+t;
   // 报喜检查：相对上次记录价涨幅 >= 阈值，且距上次报喜 > 60 分钟
-  // 只要有历史基准价就检查（含首帧），确保"上次玩 32、这次涨到 32.5"也能播报
   const last=parseFloat(localGet(PRICE_KEY));
   if(last>0){
     const rise=(price-last)/last*100;
     const lastTs=parseInt(localGet(REWARD_TS_KEY)||'0');
     if(rise>=REWARD_THRESHOLD&&Date.now()-lastTs>60*60*1000){
-      pendingCelebrate={rise,price};
-      tryCelebrate();
+      pendingCelebrate={rise,price};tryCelebrate();
     }
   }
   localSet(PRICE_KEY,String(price));
-  priceLoaded=true;
 }
 function tryCelebrate(){
   if(!pendingCelebrate)return;
@@ -1135,70 +1229,50 @@ function tryCelebrate(){
 function runCelebrate(){
   if(!pendingCelebrate)return;
   const{rise,price:newPrice}=pendingCelebrate;pendingCelebrate=null;
-  // 赠送道具
-  countSuper=Math.min(countSuper+1,9);
-  countSun=Math.min(countSun+1,9);
-  updateSkills();saveGame();
-  localSet(REWARD_TS_KEY,String(Date.now()));
-  // 音效
-  if(audioCtx){
-    [523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.08,i*.09));
-    SFX.special();
-  }
-  // 视觉
+  countSuper=Math.min(countSuper+1,9);countSun=Math.min(countSun+1,9);
+  updateSkills();saveGame();localSet(REWARD_TS_KEY,String(Date.now()));
+  if(audioCtx){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.08,i*.09));SFX.special();}
   const cel=$('celebrate');
   $('celBig').textContent='CONS 大涨!';
   $('celSub').textContent='+'+rise.toFixed(2)+'%  →  '+fmtPrice(newPrice);
   $('celGift').textContent='🎁 超人 +1 · 阳光 +1';
   cel.classList.add('show');
-  // 闪光
-  const flash=$('celFlash');
-  flash.animate([{opacity:0},{opacity:1,offset:.18},{opacity:0}],{duration:700});
-  // 金色粒子雨
+  const flash=$('celFlash');flash.animate([{opacity:0},{opacity:1,offset:.18},{opacity:0}],{duration:700});
   const colors=['#ffd166','#ffc43d','#ffffff','#ff6b6b','#4cc9f0'];
   for(let i=0;i<60;i++){
     const p=document.createElement('div');p.className='cel-particle';
     const sz=4+Math.random()*8;
     p.style.width=sz+'px';p.style.height=(sz*2)+'px';
     p.style.background=colors[Math.floor(Math.random()*colors.length)];
-    p.style.left=(Math.random()*100)+'vw';
-    p.style.top=(-30-Math.random()*200)+'px';
-    p.style.opacity='0';
+    p.style.left=(Math.random()*100)+'vw';p.style.top=(-30-Math.random()*200)+'px';p.style.opacity='0';
     cel.appendChild(p);
     const dur=1800+Math.random()*1800;
-    p.animate([
-      {transform:'translateY(0) rotate(0deg)',opacity:0},
-      {opacity:1,offset:.1},
-      {transform:'translateY('+(window.innerHeight+100)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:0}
-    ],{duration:dur,delay:Math.random()*500}).onfinish=()=>p.remove();
+    p.animate([{transform:'translateY(0) rotate(0deg)',opacity:0},{opacity:1,offset:.1},
+      {transform:'translateY('+(window.innerHeight+100)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:0}],
+      {duration:dur,delay:Math.random()*500}).onfinish=()=>p.remove();
   }
-  // 大字弹入
   const bn=cel.querySelector('.cel-banner');
-  bn.animate([
-    {transform:'translateX(-50%) scale(.3)',opacity:0},
-    {transform:'translateX(-50%) scale(1.15)',opacity:1,offset:.3},
-    {transform:'translateX(-50%) scale(1)',opacity:1,offset:.7},
-    {transform:'translateX(-50%) scale(1.05)',opacity:0}
-  ],{duration:3200,easing:'ease-out'});
+  bn.animate([{transform:'translateX(-50%) scale(.3)',opacity:0},{transform:'translateX(-50%) scale(1.15)',opacity:1,offset:.3},
+    {transform:'translateX(-50%) scale(1)',opacity:1,offset:.7},{transform:'translateX(-50%) scale(1.05)',opacity:0}],
+    {duration:3200,easing:'ease-out'});
   setTimeout(()=>{cel.classList.remove('show');cel.querySelectorAll('.cel-particle').forEach(x=>x.remove());},3300);
 }
 async function loadPrice(){
-  // 1) 同源 price.json（国内可访问，主渠道）
+  // 1) 同源 price.json（国内可访问，主渠道）；chg 为 24 时口径
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
     const res=await fetch('price.json?t='+Date.now(),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
     const d=await res.json();
-    if(d.price>0){applyPrice(d.price,d.chg,d.src||'官网',d.ts,{chg1:d.chg1,chg6:d.chg6,chg24:d.chg24});return;}
+    if(d.price>0){applyPrice(d.price,d.chg,d.src||'官网',d.ts);return;}
   }catch(e){}
-  // 2) 直连 DexScreener
+  // 2) 直连 DexScreener（24 时 h24）
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
     const res=await fetch('https://api.dexscreener.com/latest/dex/tokens/0x4cb0f56cc6d56d8b06059ee3b59a54a6910ed336',{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
     const d=await res.json();const ps=d.pairs||[];
     ps.sort((a,b)=>((b.liquidity&&b.liquidity.usd)||0)-((a.liquidity&&a.liquidity.usd)||0));
     if(ps[0]&&parseFloat(ps[0].priceUsd)>0){
-      const pc=ps[0].priceChange||{};
-      applyPrice(parseFloat(ps[0].priceUsd),pc.h24,'Dex',null,{chg1:pc.h1,chg6:pc.h6,chg24:pc.h24});return;
+      const pc=ps[0].priceChange||{};applyPrice(parseFloat(ps[0].priceUsd),pc.h24,'Dex',null);return;
     }
   }catch(e){}
   // 3) 直连 GeckoTerminal
@@ -1206,10 +1280,9 @@ async function loadPrice(){
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
     const res=await fetch('https://api.geckoterminal.com/api/v2/networks/bsc/tokens/0x4cb0f56cc6d56d8b06059ee3b59a54a6910ed336',{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
     const d=await res.json();const p=parseFloat((d.data&&d.data.attributes||{}).price_usd);
-    let pc={};
-    const inc=d.included||[];
+    let pc={};const inc=d.included||[];
     if(inc.length) pc=(inc[0].attributes||{}).price_change_percentage||{};
-    if(p>0){applyPrice(p,numPC(pc.h24),'Gecko',null,{chg1:numPC(pc.h1),chg6:numPC(pc.h6),chg24:numPC(pc.h24)});return;}
+    if(p>0){applyPrice(p,numPC(pc.h24),'Gecko',null);return;}
   }catch(e){}
   $('pVal').textContent='$--';$('pChg').textContent='暂不可用';$('pChg').className='pchg';$('pTime').textContent='刷新页面重试';
 }
@@ -1221,7 +1294,7 @@ if(saved&&saved.board&&saved.board.length===ROWS){
   showMsg('💾','发现存档',('玩家：'+(saved.playerName||'游客')+' · 第 '+level+' 关 · 得分 '+score+'。<br>已为你自动恢复上次进度。'),'继续游戏',()=>{});
 }else{
   initLevel();
-  showMsg('🤖','欢迎来到霸天虎消消乐','滑动交换，三个连成一线消除。四连生成激光块（炸整行/列），五连生成🌈万能块（清全屏同色）！<br>完成目标过关，进度自动保存。','开始游戏',()=>{});
+  showMsg('🤖','欢迎来到霸天虎消消乐','滑动交换，三个连成一线消除。四连生成激光块，五连生成🌈万能块！<br>消除雾区边缘可缩小黑雾，久不碰雾会扩散。完成目标过关，进度自动保存。','开始游戏',()=>{});
 }
 loadPrice();setInterval(loadPrice,30000);
 </script>
