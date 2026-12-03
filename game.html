@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>霸天虎消消乐 · CONS 社区</title>
 <style>
   :root{
@@ -175,6 +178,18 @@
   .combo-banner{position:absolute;z-index:46;font-weight:900;pointer-events:none;
     background:linear-gradient(90deg,#ff6b6b,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
     text-shadow:0 0 20px rgba(255,196,61,.5);}
+  /* 大涨报喜 */
+  .celebrate{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;display:none;}
+  .celebrate.show{display:block;}
+  .cel-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,196,61,.55),transparent 65%);opacity:0;}
+  .cel-particle{position:absolute;top:-20px;border-radius:2px;pointer-events:none;}
+  .cel-banner{position:absolute;left:50%;top:32%;transform:translateX(-50%);text-align:center;white-space:nowrap;}
+  .cel-banner .big{font-size:clamp(38px,11vw,64px);font-weight:900;line-height:1.1;
+    background:linear-gradient(90deg,#ffd166,#fff,#ffc43d,#ff6b6b);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,196,61,.8));}
+  .cel-banner .sub{font-size:16px;font-weight:800;color:#fff;text-shadow:0 2px 8px #000;margin-top:10px;}
+  .cel-gift{font-size:clamp(20px,6vw,30px);margin-top:14px;font-weight:900;color:var(--gold);
+    text-shadow:0 2px 8px #000,0 0 16px var(--gold);}
 
   /* 弹窗 */
   .mask{position:fixed;inset:0;background:rgba(4,6,12,.88);backdrop-filter:blur(6px);
@@ -262,6 +277,16 @@
 </div>
 
 <div class="fx-layer" id="fxLayer"></div>
+
+<!-- 大涨报喜 -->
+<div class="celebrate" id="celebrate">
+  <div class="cel-flash" id="celFlash"></div>
+  <div class="cel-banner">
+    <div class="big" id="celBig">CONS 大涨!</div>
+    <div class="sub" id="celSub">+1.00%</div>
+    <div class="cel-gift" id="celGift">🎁 超人 +1 · 阳光 +1</div>
+  </div>
+</div>
 
 <!-- 登录弹窗 -->
 <div class="mask" id="mLogin">
@@ -1010,7 +1035,12 @@ function tip(text){showMsg('💡','提示',text,'知道啦',()=>{});}
 $('qCancel').onclick=()=>{$('mQuiz').classList.remove('show');};
 
 /* ==================== 实时价格（同源 price.json 优先） ==================== */
+const PRICE_KEY='bth_last_price', REWARD_TS_KEY='bth_reward_ts', REWARD_THRESHOLD=1.0;
+let priceLoaded=false, pendingCelebrate=null;
 function fmtPrice(v){return '$'+(v<0.01?v.toFixed(6):v.toLocaleString('en-US',{maximumFractionDigits:4}));}
+function localGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function localSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
 function applyPrice(price,chg,src,ts){
   $('pVal').textContent=fmtPrice(price);
   if(typeof chg==='number'){
@@ -1020,6 +1050,75 @@ function applyPrice(price,chg,src,ts){
   let t='刚刚更新';
   if(ts){const m=Math.floor((Date.now()/1000-ts)/60);if(m>0)t=m+'分钟前';}
   $('pTime').textContent=(src||'')+' · '+t;
+  // 报喜检查：相对上次记录价涨幅 >= 阈值，且距上次报喜 > 60 分钟
+  // 只要有历史基准价就检查（含首帧），确保"上次玩 32、这次涨到 32.5"也能播报
+  const last=parseFloat(localGet(PRICE_KEY));
+  if(last>0){
+    const rise=(price-last)/last*100;
+    const lastTs=parseInt(localGet(REWARD_TS_KEY)||'0');
+    if(rise>=REWARD_THRESHOLD&&Date.now()-lastTs>60*60*1000){
+      pendingCelebrate={rise,price};
+      tryCelebrate();
+    }
+  }
+  localSet(PRICE_KEY,String(price));
+  priceLoaded=true;
+}
+function tryCelebrate(){
+  if(!pendingCelebrate)return;
+  const anyMask=document.querySelector('.mask.show');
+  if(busy||anyMask){ setTimeout(tryCelebrate,1000); return; }
+  runCelebrate();
+}
+function runCelebrate(){
+  if(!pendingCelebrate)return;
+  const{rise,price:newPrice}=pendingCelebrate;pendingCelebrate=null;
+  // 赠送道具
+  countSuper=Math.min(countSuper+1,9);
+  countSun=Math.min(countSun+1,9);
+  updateSkills();saveGame();
+  localSet(REWARD_TS_KEY,String(Date.now()));
+  // 音效
+  if(audioCtx){
+    [523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.08,i*.09));
+    SFX.special();
+  }
+  // 视觉
+  const cel=$('celebrate');
+  $('celBig').textContent='CONS 大涨!';
+  $('celSub').textContent='+'+rise.toFixed(2)+'%  →  '+fmtPrice(newPrice);
+  $('celGift').textContent='🎁 超人 +1 · 阳光 +1';
+  cel.classList.add('show');
+  // 闪光
+  const flash=$('celFlash');
+  flash.animate([{opacity:0},{opacity:1,offset:.18},{opacity:0}],{duration:700});
+  // 金色粒子雨
+  const colors=['#ffd166','#ffc43d','#ffffff','#ff6b6b','#4cc9f0'];
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div');p.className='cel-particle';
+    const sz=4+Math.random()*8;
+    p.style.width=sz+'px';p.style.height=(sz*2)+'px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.left=(Math.random()*100)+'vw';
+    p.style.top=(-30-Math.random()*200)+'px';
+    p.style.opacity='0';
+    cel.appendChild(p);
+    const dur=1800+Math.random()*1800;
+    p.animate([
+      {transform:'translateY(0) rotate(0deg)',opacity:0},
+      {opacity:1,offset:.1},
+      {transform:'translateY('+(window.innerHeight+100)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:0}
+    ],{duration:dur,delay:Math.random()*500}).onfinish=()=>p.remove();
+  }
+  // 大字弹入
+  const bn=cel.querySelector('.cel-banner');
+  bn.animate([
+    {transform:'translateX(-50%) scale(.3)',opacity:0},
+    {transform:'translateX(-50%) scale(1.15)',opacity:1,offset:.3},
+    {transform:'translateX(-50%) scale(1)',opacity:1,offset:.7},
+    {transform:'translateX(-50%) scale(1.05)',opacity:0}
+  ],{duration:3200,easing:'ease-out'});
+  setTimeout(()=>{cel.classList.remove('show');cel.querySelectorAll('.cel-particle').forEach(x=>x.remove());},3300);
 }
 async function loadPrice(){
   // 1) 同源 price.json（国内可访问，主渠道）
@@ -1056,7 +1155,7 @@ if(saved&&saved.board&&saved.board.length===ROWS){
   initLevel();
   showMsg('🤖','欢迎来到霸天虎消消乐','滑动交换，三个连成一线消除。四连生成激光块（炸整行/列），五连生成🌈万能块（清全屏同色）！<br>完成目标过关，进度自动保存。','开始游戏',()=>{});
 }
-loadPrice();setInterval(loadPrice,60000);
+loadPrice();setInterval(loadPrice,30000);
 </script>
 </body>
 </html>
