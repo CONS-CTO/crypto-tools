@@ -592,6 +592,9 @@
       transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease, opacity 180ms ease;
     }
 
+    .tile .gsvg{width:60%;height:60%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.32));pointer-events:none;}
+    .goal-gem .gsvg{width:15px;height:15px;vertical-align:-3px;margin-right:2px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));}
+    .start-gem .gsvg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));}
     .tile::after {
       width: 58%;
       height: 22%;
@@ -1241,11 +1244,11 @@
       </div>
 
       <div class="start-mini-board" aria-hidden="true">
-        <span class="start-gem" style="--c1:#ff91c8;--c2:#e83f9c;--delay:0ms">🍓</span>
-        <span class="start-gem" style="--c1:#ffc05c;--c2:#f07d22;--delay:80ms">🍊</span>
-        <span class="start-gem" style="--c1:#ffe96a;--c2:#d7b80f;--delay:160ms">🍋</span>
-        <span class="start-gem" style="--c1:#a879ff;--c2:#7044d8;--delay:240ms">🍇</span>
-        <span class="start-gem" style="--c1:#d7193f;--c2:#6f0620;--delay:320ms">🍒</span>
+        <span class="start-gem" style="--c1:#ff6b6b;--c2:#c92a2a;--delay:0ms"><svg viewBox="0 0 100 100" class="gsvg"><path d="M50 12 L78 24 L84 52 L66 82 L50 92 L34 82 L16 52 L22 24 Z" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M32 38 L46 44 L50 62 L54 44 L68 38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 70 Q50 78 62 70" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>
+        <span class="start-gem" style="--c1:#ffd43b;--c2:#e8590c;--delay:80ms"><svg viewBox="0 0 100 100" class="gsvg"><path d="M58 10 L30 54 H50 L42 90 L74 42 H54 Z" fill="#fff" stroke="rgba(120,60,0,.35)" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <span class="start-gem" style="--c1:#74c0fc;--c2:#1864ab;--delay:160ms"><svg viewBox="0 0 100 100" class="gsvg"><path d="M50 12 L82 24 V52 Q82 74 50 90 Q18 74 18 52 V24 Z" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M50 28 V72 M34 50 H66" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></span>
+        <span class="start-gem" style="--c1:#e599f7;--c2:#862e9c;--delay:240ms"><svg viewBox="0 0 100 100" class="gsvg"><path d="M50 12 L82 38 L50 88 L18 38 Z" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M18 38 H82 M50 12 L34 38 L50 88 L66 38 Z" fill="none" stroke="#fff" stroke-width="3"/></svg></span>
+        <span class="start-gem" style="--c1:#8ce99a;--c2:#2b8a3e;--delay:320ms"><svg viewBox="0 0 100 100" class="gsvg"><circle cx="50" cy="50" r="24" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="9" fill="#fff"/><path d="M50 8 V22 M50 78 V92 M8 50 H22 M78 50 H92 M20 20 L30 30 M70 70 L80 80 M80 20 L70 30 M30 70 L20 80" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>
       </div>
 
       <div class="start-actions">
@@ -1404,6 +1407,7 @@
       const SPECIAL_BOMB = "bomb";
       const SPECIAL_COLOR = "color";
 
+      const GEM_SVG = ["<svg viewBox=\"0 0 100 100\" class=\"gsvg\"><path d=\"M50 12 L78 24 L84 52 L66 82 L50 92 L34 82 L16 52 L22 24 Z\" fill=\"rgba(255,255,255,.14)\" stroke=\"#fff\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M32 38 L46 44 L50 62 L54 44 L68 38\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 70 Q50 78 62 70\" fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "<svg viewBox=\"0 0 100 100\" class=\"gsvg\"><path d=\"M58 10 L30 54 H50 L42 90 L74 42 H54 Z\" fill=\"#fff\" stroke=\"rgba(120,60,0,.35)\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>", "<svg viewBox=\"0 0 100 100\" class=\"gsvg\"><path d=\"M50 12 L82 24 V52 Q82 74 50 90 Q18 74 18 52 V24 Z\" fill=\"rgba(255,255,255,.16)\" stroke=\"#fff\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M50 28 V72 M34 50 H66\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>", "<svg viewBox=\"0 0 100 100\" class=\"gsvg\"><path d=\"M50 10 Q62 32 74 42 Q84 54 78 70 Q72 88 50 90 Q28 88 22 70 Q16 54 26 42 Q38 32 50 10 Z\" fill=\"#fff\" opacity=\".92\"/><path d=\"M50 48 Q58 62 56 74 Q54 84 50 86 Q46 84 44 74 Q42 62 50 48 Z\" fill=\"rgba(255,255,255,.32)\"/></svg>", "<svg viewBox=\"0 0 100 100\" class=\"gsvg\"><path d=\"M50 12 L82 38 L50 88 L18 38 Z\" fill=\"rgba(255,255,255,.18)\" stroke=\"#fff\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M18 38 H82 M50 12 L34 38 L50 88 L66 38 Z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\"/></svg>", "<svg viewBox=\"0 0 100 100\" class=\"gsvg\"><circle cx=\"50\" cy=\"50\" r=\"24\" fill=\"rgba(255,255,255,.16)\" stroke=\"#fff\" stroke-width=\"5\"/><circle cx=\"50\" cy=\"50\" r=\"9\" fill=\"#fff\"/><path d=\"M50 8 V22 M50 78 V92 M8 50 H22 M78 50 H92 M20 20 L30 30 M70 70 L80 80 M80 20 L70 30 M30 70 L20 80\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"];
       const TYPES = [
         { icon: "🤖", c1: "#ff6b6b", c2: "#c92a2a", name: "霸天虎" },
         { icon: "⚡", c1: "#ffd43b", c2: "#e8590c", name: "闪电" },
@@ -1412,6 +1416,7 @@
         { icon: "💎", c1: "#e599f7", c2: "#862e9c", name: "能量块" },
         { icon: "🎯", c1: "#8ce99a", c2: "#2b8a3e", name: "目标" }
       ];
+      TYPES.forEach((t, i) => { t.svg = GEM_SVG[i]; });
 
       const LEVELS = [
         { name: "第 1 关：初露锋芒", targetScore: 612, moves: 22, goals: { 0: 6, 1: 6 }, boosters: { hammer: 1, shuffle: 1, rainbow: 0 }, tip: "收集霸天虎和闪电" },
@@ -1501,7 +1506,39 @@
       const randomType = () => Math.floor(Math.random() * TYPES.length);
       const inBounds = (row, col) => row >= 0 && row < SIZE && col >= 0 && col < SIZE;
       const isAdjacent = (a, b) => Math.abs(a.row - b.row) + Math.abs(a.col - b.col) === 1;
-      const getLevel = () => LEVELS[levelIndex];
+      // 无限关：前 20 关用预设，之后程序化生成（难度递增但封顶，保证可通关）
+      const ENDLESS_NAMES = ["无尽远征","星海巡航","能量漩涡","核心突袭","霸天虎觉醒","深空试炼","荣光之路","永恒征途","矩阵深处","领袖归来"];
+      const ENDLESS_TIPS = ["无限模式：通关越多，CONS 象征价越高！","连锁越长分数越高，善用特殊块","收集目标优先，冰晶用火箭清","彩虹糖配目标色，效率翻倍"];
+      function getLevelAt(idx){
+        if(idx < LEVELS.length) return LEVELS[idx];
+        const saved = levelIndex;
+        const lv = (levelIndex = idx, getLevel());
+        levelIndex = saved;
+        return lv;
+      }
+      function getLevel(){
+        if(levelIndex < LEVELS.length) return LEVELS[levelIndex];
+        const n = levelIndex - LEVELS.length + 1;      // 第几个无限关，从 1 起
+        const tier = Math.min(n, 30);                   // 难度封顶在第 30 个无限关
+        const cap = 1 + Math.min(n - 1, 20) * 0.06;     // 每关 +6%，最多 +120% 后封顶
+        const types = [0,1,2,3,4,5];
+        const goals = {};
+        const gc = 2 + Math.min(3, Math.floor(tier / 8));
+        for(let i = 0; i < gc; i++){
+          goals[types[(tier + i) % 6]] = Math.min(30, 8 + Math.round(tier * 0.7) + i * 2);
+        }
+        const iceOn = tier >= 3 && tier % 2 === 1;
+        return {
+          name: `第 ${levelIndex + 1} 关：${ENDLESS_NAMES[(n - 1) % ENDLESS_NAMES.length]}`,
+          targetScore: Math.round(6000 * cap),
+          moves: Math.min(46, 30 + Math.round(tier * 0.4)),
+          goals,
+          iceGoal: iceOn ? Math.min(22, 5 + Math.round(tier * 0.5)) : 0,
+          iceCount: iceOn ? Math.min(28, 8 + Math.round(tier * 0.6)) : 0,
+          boosters: { hammer: 3, shuffle: 3, rainbow: 2 },
+          tip: ENDLESS_TIPS[(n - 1) % ENDLESS_TIPS.length]
+        };
+      }
 
       function createCell(type = randomType(), special = SPECIAL_NONE) {
         return { type, special };
@@ -1572,7 +1609,7 @@
             tile.style.setProperty("--c2", tileData.c2);
             tile.setAttribute("role", "gridcell");
             tile.setAttribute("aria-label", `${row + 1}行${col + 1}列，${tileData.name}${specialName(cell.special)}${iceBoard[row][col] ? "，冰晶冻结不可移动" : ""}`);
-            tile.textContent = cell.special === SPECIAL_COLOR ? "🌈" : tileData.icon;
+            tile.innerHTML = cell.special === SPECIAL_COLOR ? '<svg viewBox="0 0 100 100" class="gsvg"><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14 8"/><circle cx="50" cy="50" r="12" fill="#fff"/></svg>' : tileData.svg;
 
             if (iceBoard[row][col]) {
               const iceLayer = document.createElement("span");
@@ -1631,7 +1668,7 @@
         comboEl.textContent = String(bestCombo);
         specialsEl.textContent = String(specialsTriggered);
         levelNameEl.textContent = level.name;
-        levelPillEl.textContent = `第 ${levelIndex + 1} / ${LEVELS.length} 关`;
+        levelPillEl.textContent = levelIndex < LEVELS.length ? `第 ${levelIndex + 1} / ${LEVELS.length} 关` : `第 ${levelIndex + 1} 关 · 无尽`;
         progressBarEl.style.width = `${Math.min(100, Math.round((score / level.targetScore) * 100))}%`;
         renderGoals();
         renderLevelButtons();
@@ -1645,7 +1682,7 @@
         button.className = "level-chip";
         button.dataset.level = String(index);
         button.textContent = compact ? String(index + 1) : `第 ${index + 1} 关`;
-        button.title = LEVELS[index].name;
+        button.title = (index < LEVELS.length ? LEVELS[index].name : (getLevelAt(index)).name);
         button.classList.toggle("active", index === levelIndex);
         return button;
       }
@@ -1653,11 +1690,15 @@
       function renderLevelButtons() {
         startLevelGridEl.textContent = "";
         levelJumpEl.textContent = "";
-
-        LEVELS.forEach((_, index) => {
+        // 无尽模式：只显示当前关前后一段（含全部预设关，保证可回看）
+        const from = 0;
+        const to = Math.max(LEVELS.length - 1, levelIndex + 4);
+        const lo = levelIndex < LEVELS.length ? from : Math.max(0, levelIndex - 3);
+        for (let index = lo; index <= to; index++) {
+          if (index - lo > 40) break; // 保险：最多渲染 41 个
           startLevelGridEl.appendChild(createLevelButton(index));
           levelJumpEl.appendChild(createLevelButton(index, true));
-        });
+        }
       }
 
       function updateBoosterButtons() {
@@ -1692,7 +1733,7 @@
         const parts = [`<span class="goal score-goal">🎯 ${score}/${level.targetScore}</span>`];
         Object.entries(level.goals).forEach(([type, amount]) => {
           const done = Math.min(collected[type] || 0, amount);
-          parts.push(`<span class="goal">${TYPES[type].icon} ${done}/${amount}</span>`);
+          parts.push(`<span class="goal goal-gem">${TYPES[type].svg} ${done}/${amount}</span>`);
         });
         if (level.iceGoal) {
           const done = Math.min(collectedIce, level.iceGoal);
@@ -2588,10 +2629,8 @@
       function showModal(won) {
         if (won) {
           modalTitleEl.textContent = "关卡完成！";
-          modalTextEl.textContent = levelIndex < LEVELS.length - 1
-            ? `得分 ${score}，最高连击 x${bestCombo}。目标价涨到 <b>$${levelIndex + 2}</b>！`
-            : `全部关卡完成，最终得分 ${score}。CONS 象征价冲到 $${levelIndex + 1}！`;
-          modalPrimaryBtn.textContent = levelIndex < LEVELS.length - 1 ? "下一关" : "再玩一遍";
+          modalTextEl.textContent = `得分 ${score}，最高连击 x${bestCombo}。目标价涨到 <b>$${levelIndex + 2}</b>！`;
+          modalPrimaryBtn.textContent = "下一关";
         } else {
           modalTitleEl.textContent = "步数用完";
           modalTextEl.textContent = `还差一点点，当前得分 ${score}。重来会保留这个关卡。`;
@@ -2796,7 +2835,7 @@
 
       async function startLevel(index = levelIndex) {
         const token = ++levelStartToken;
-        levelIndex = (index + LEVELS.length) % LEVELS.length;
+        levelIndex = Math.max(0, index);
         const level = getLevel();
         locked = true;
         levelEnded = false;
@@ -2831,12 +2870,8 @@
 
       function nextLevel() {
         const fromLv = levelIndex;
-        if (levelIndex < LEVELS.length - 1) {
-          startLevel(levelIndex + 1);
-          bthAnimateLevelUp(fromLv, levelIndex + 1);
-        } else {
-          startLevel(0);
-        }
+        startLevel(levelIndex + 1);
+        bthAnimateLevelUp(fromLv, levelIndex + 1);
         bthSave();
       }
 
@@ -2856,7 +2891,7 @@
           bthSuper = sv.bthSuper != null ? sv.bthSuper : 1;
           bthSun = sv.bthSun != null ? sv.bthSun : 2;
           bthUpdateSkills();
-          startLevel(Math.min(sv.levelIndex, LEVELS.length - 1));
+          startLevel(sv.levelIndex);
           showToast('已恢复存档：第 ' + (sv.levelIndex + 1) + ' 关');
         }
       });
@@ -2987,7 +3022,7 @@
           ctx.fillStyle=col;ctx.fillRect(x-bw/2,yo,bw,Math.max(2,yc-yo));ctx.shadowBlur=0;
           if(isLast){ctx.fillStyle='#ffd35c';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('$'+close,Math.min(W-14,x),Math.max(10,yOf(high)-4));}
         }
-        BQ('bthKChip').textContent='第 '+(levelIndex+1)+' 关';
+        BQ('bthKChip').textContent='第 '+(levelIndex+1)+' 关'+(levelIndex>=LEVELS.length?' · 无尽':'');
         BQ('bthKPrice').textContent=Math.round(kDisplayPrice);
       }
       function bthAnimateLevelUp(fromLv,toLv){
