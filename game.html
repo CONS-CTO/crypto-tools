@@ -39,9 +39,10 @@
   .player .nm{font-size:10px;color:var(--gold);font-weight:700;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
   /* 价格条 */
-  .pricebar{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#1a2138,#141a2e);
+  .pricebar{background:linear-gradient(90deg,#1a2138,#141a2e);
     border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:10px;position:relative;overflow:hidden;}
   .pricebar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--gold),var(--red));}
+  .pRow{display:flex;align-items:center;gap:8px;}
   .pdot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:0 0 auto;animation:blink 2s infinite;}
   @keyframes blink{50%{opacity:.35}}
   .plabel{font-size:11px;color:var(--sub);white-space:nowrap;}
@@ -50,6 +51,13 @@
   .pchg.up{color:#ff6b6b;background:rgba(255,107,107,.14);}
   .pchg.down{color:#2ecc71;background:rgba(46,204,113,.14);}
   .ptime{margin-left:auto;font-size:9px;color:#5f6b8e;white-space:nowrap;text-align:right;}
+  .pDetail{display:flex;align-items:center;gap:10px;margin-top:7px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.08);font-size:10px;color:#8b95b5;}
+  .pdItem{white-space:nowrap;}
+  .pdItem b{font-weight:800;margin-left:2px;}
+  .pdItem.hi{color:#c9d2ef;}
+  .pdItem b.up{color:#ff6b6b;}
+  .pdItem b.down{color:#2ecc71;}
+  .pdTip{margin-left:auto;font-size:9px;color:#5f6b8e;}
 
   /* HUD */
   .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:9px;}
@@ -235,11 +243,19 @@
   </div>
 
   <div class="pricebar">
-    <span class="pdot"></span>
-    <span class="plabel">CONS 实时价</span>
-    <span class="pval" id="pVal">$--</span>
-    <span class="pchg" id="pChg">--</span>
-    <span class="ptime" id="pTime">更新中</span>
+    <div class="pRow">
+      <span class="pdot"></span>
+      <span class="plabel">CONS 实时价</span>
+      <span class="pval" id="pVal">$--</span>
+      <span class="pchg" id="pChg">--</span>
+      <span class="ptime" id="pTime">更新中</span>
+    </div>
+    <div class="pDetail" id="pDetail">
+      <span class="pdItem">1时 <b id="pC1">--</b></span>
+      <span class="pdItem">6时 <b id="pC6">--</b></span>
+      <span class="pdItem hi">24时 <b id="pC24">--</b></span>
+      <span class="pdTip" id="pTip">主显示为24小时涨跌</span>
+    </div>
   </div>
 
   <div class="hud">
@@ -1038,15 +1054,27 @@ $('qCancel').onclick=()=>{$('mQuiz').classList.remove('show');};
 const PRICE_KEY='bth_last_price', REWARD_TS_KEY='bth_reward_ts', REWARD_THRESHOLD=1.0;
 let priceLoaded=false, pendingCelebrate=null;
 function fmtPrice(v){return '$'+(v<0.01?v.toFixed(6):v.toLocaleString('en-US',{maximumFractionDigits:4}));}
+function numPC(v){const n=parseFloat(v);return isNaN(n)?null:n;}
 function localGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function localSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 
-function applyPrice(price,chg,src,ts){
+function setChgEl(el,v){
+  if(typeof v!=='number'){el.textContent='--';el.className='';return;}
+  el.textContent=(v>=0?'+':'')+v.toFixed(2)+'%';
+  el.className=(v>=0?'up':'down');
+}
+function applyPrice(price,chg,src,ts,win){
   $('pVal').textContent=fmtPrice(price);
   if(typeof chg==='number'){
     $('pChg').textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';
     $('pChg').className='pchg '+(chg>=0?'up':'down');
   }
+  // 多时间窗口明细
+  const w=win||{};
+  setChgEl($('pC1'),w.chg1);
+  setChgEl($('pC6'),w.chg6);
+  setChgEl($('pC24'),typeof w.chg24==='number'?w.chg24:chg);
+  $('pTip').textContent='主显示24时涨跌'+(w.chg6>0&&w.chg24<0?' · 近6时反弹'+(w.chg1>0?'中':''):'');
   let t='刚刚更新';
   if(ts){const m=Math.floor((Date.now()/1000-ts)/60);if(m>0)t=m+'分钟前';}
   $('pTime').textContent=(src||'')+' · '+t;
@@ -1126,7 +1154,7 @@ async function loadPrice(){
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
     const res=await fetch('price.json?t='+Date.now(),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
     const d=await res.json();
-    if(d.price>0){applyPrice(d.price,d.chg,d.src||'官网',d.ts);return;}
+    if(d.price>0){applyPrice(d.price,d.chg,d.src||'官网',d.ts,{chg1:d.chg1,chg6:d.chg6,chg24:d.chg24});return;}
   }catch(e){}
   // 2) 直连 DexScreener
   try{
@@ -1134,14 +1162,20 @@ async function loadPrice(){
     const res=await fetch('https://api.dexscreener.com/latest/dex/tokens/0x4cb0f56cc6d56d8b06059ee3b59a54a6910ed336',{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
     const d=await res.json();const ps=d.pairs||[];
     ps.sort((a,b)=>((b.liquidity&&b.liquidity.usd)||0)-((a.liquidity&&a.liquidity.usd)||0));
-    if(ps[0]&&parseFloat(ps[0].priceUsd)>0){applyPrice(parseFloat(ps[0].priceUsd),(ps[0].priceChange||{}).h24,'Dex');return;}
+    if(ps[0]&&parseFloat(ps[0].priceUsd)>0){
+      const pc=ps[0].priceChange||{};
+      applyPrice(parseFloat(ps[0].priceUsd),pc.h24,'Dex',null,{chg1:pc.h1,chg6:pc.h6,chg24:pc.h24});return;
+    }
   }catch(e){}
   // 3) 直连 GeckoTerminal
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
     const res=await fetch('https://api.geckoterminal.com/api/v2/networks/bsc/tokens/0x4cb0f56cc6d56d8b06059ee3b59a54a6910ed336',{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
     const d=await res.json();const p=parseFloat((d.data&&d.data.attributes||{}).price_usd);
-    if(p>0){applyPrice(p,null,'Gecko');return;}
+    let pc={};
+    const inc=d.included||[];
+    if(inc.length) pc=(inc[0].attributes||{}).price_change_percentage||{};
+    if(p>0){applyPrice(p,numPC(pc.h24),'Gecko',null,{chg1:numPC(pc.h1),chg6:numPC(pc.h6),chg24:numPC(pc.h24)});return;}
   }catch(e){}
   $('pVal').textContent='$--';$('pChg').textContent='暂不可用';$('pChg').className='pchg';$('pTime').textContent='刷新页面重试';
 }
