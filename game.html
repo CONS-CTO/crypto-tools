@@ -63,9 +63,10 @@ body{
 .player .pic{font-size:18px;line-height:1;}
 .player .nm{font-size:10px;color:#2b6ca3;font-weight:800;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* 价格条（单一百分比） */
-.pricebar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border:2px solid #fff;border-radius:14px;
-  padding:8px 12px;margin-bottom:8px;box-shadow:0 3px 10px rgba(30,90,140,.18);}
+/* 价格条（单一百分比）——吸顶固定，玩到棋盘也能看到实时价 */
+.pricebar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.97);border:2px solid #fff;border-radius:14px;
+  padding:8px 12px;margin-bottom:8px;box-shadow:0 4px 14px rgba(20,70,120,.3);backdrop-filter:blur(6px);}
 .pdot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:0 0 auto;animation:blink 2s infinite;}
 @keyframes blink{50%{opacity:.35}}
 .plabel{font-size:11px;color:#5b7189;white-space:nowrap;}
@@ -264,6 +265,10 @@ body{
 @keyframes boardShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
 .star-fly{position:fixed;z-index:70;font-size:20px;pointer-events:none;
   filter:drop-shadow(0 0 8px var(--gold)) drop-shadow(0 0 14px #fff);}
+.star-fly.meteor{font-size:24px;
+  filter:drop-shadow(0 0 10px #ffd35c) drop-shadow(0 0 20px #ff8a3d);}
+.meteor-trail{position:fixed;z-index:69;font-size:14px;pointer-events:none;color:#ffe27a;
+  filter:drop-shadow(0 0 6px #ffb43d) drop-shadow(0 0 10px #fff);}
 .combo-banner{position:absolute;z-index:46;font-weight:900;pointer-events:none;
   background:linear-gradient(90deg,#ff4d4d,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent;
   text-shadow:0 0 20px rgba(255,196,61,.5);}
@@ -529,17 +534,33 @@ const SFX={
   click(){ tone(600,.05,'sine',.04); },
   fog(){ tone(150,.5,'sawtooth',.06); noise(.4,.1); }
 };
-const BGM_NOTES=[262,330,392,523,392,330,294,349,440,587,440,349,330,392,494,659];
+// 轻快治愈系循环：C 大调旋律 + 和弦垫音 + 贝斯
+const BGM_MELODY=[523,659,784,659,523,587,698,587,659,784,1047,784,698,587,523,0,
+                  587,698,880,698,659,523,659,784,698,880,1047,880,784,659,587,523];
+// 每 4 拍一个和弦（根音,三音,五音），低八度和弦垫音
+const BGM_CHORDS=[[262,330,392],[294,349,440],[330,392,494],[262,330,392],
+                  [349,440,523],[330,392,494],[294,349,440],[262,330,392]];
 function startBgm(){
   if(bgmTimer) return;
   bgmStep=0;
+  const beat=300;
   bgmTimer=setInterval(()=>{
     if(!bgmOn||!audioCtx) return;
-    const f=BGM_NOTES[bgmStep%BGM_NOTES.length];
-    tone(f,.32,'sine',.028);
-    if(bgmStep%4===0) tone(f/2,.5,'triangle',.02);
+    const i=bgmStep%BGM_MELODY.length;
+    const f=BGM_MELODY[i];
+    // 主旋律：柔和三角波 + 一层正弦泛音
+    if(f){tone(f,.26,'triangle',.033);tone(f*2,.18,'sine',.008);}
+    // 每拍贝斯（低八度根音）
+    const chord=BGM_CHORDS[Math.floor(bgmStep/4)%BGM_CHORDS.length];
+    tone(chord[0]/2,.22,'sine',.02);
+    // 每 4 拍铺一个和弦垫音（长音、轻）
+    if(bgmStep%4===0){
+      chord.forEach(n=>tone(n,.95,'sine',.012,.02));
+    }
+    // 弱拍加一点点高频点缀，节奏更灵动
+    if(bgmStep%2===1&&f)tone(f*2,.1,'sine',.006,.05);
     bgmStep++;
-  },340);
+  },beat);
 }
 function toggleSound(){ soundOn=!soundOn; $('btnSound').textContent=soundOn?'🔊 音效开':'🔇 音效关'; $('btnSound').classList.toggle('on',soundOn); if(soundOn)SFX.click(); }
 function toggleBgm(){ bgmOn=!bgmOn; $('btnBgm').textContent=bgmOn?'🎵 音乐开':'🎵 音乐关'; $('btnBgm').classList.toggle('on',bgmOn); if(bgmOn){initAudio();startBgm();} }
@@ -796,11 +817,13 @@ function renderGoals(){
   const box=$('goals');box.innerHTML='';
   goals.forEach((g,i)=>{
     const d=document.createElement('div');d.className='goal'+(g.done?' done':'');d.dataset.idx=i;
-    let icon,txt;
-    if(g.k==='collect'){icon=ANIMAL_SVG[g.kind];txt='收集 '+g.need;}
-    else if(g.k==='ice'){icon='❄️';txt='破冰 '+g.need;}
-    else{icon='🌫️';txt='驱雾 '+g.need;}
-    d.innerHTML='<span class="gi">'+icon+'</span><span>'+txt+'</span><span class="gp">'+Math.min(g.got,g.need)+'/'+g.need+'</span>';
+    let icon,full;
+    if(g.k==='collect'){icon=ANIMAL_SVG[g.kind];full='收集指定动物';}
+    else if(g.k==='ice'){icon='❄️';full='击碎冰块';}
+    else{icon='🌫️';full='驱散黑雾';}
+    d.title=full+' '+g.need+' 个';
+    // 图标 + 进度数字：0/12 一眼看出目标量，去掉重复文字
+    d.innerHTML='<span class="gi">'+icon+'</span><span class="gp">'+Math.min(g.got,g.need)+'/'+g.need+'</span>';
     box.appendChild(d);
   });
 }
@@ -891,16 +914,33 @@ function flyStar(from,idx){
   const ge=goalEl(idx);if(!ge)return;
   const b=ge.getBoundingClientRect();
   const to={x:b.left+b.width/2,y:b.top+b.height/2};
-  const s=document.createElement('div');s.className='star-fly';s.textContent='✨';
-  s.style.left=from.x+'px';s.style.top=from.y+'px';document.body.appendChild(s);
   const dx=to.x-from.x,dy=to.y-from.y;
+  const dur=1150;
+  // 流星本体：沿抛物线弧线飞向任务徽章
+  const s=document.createElement('div');s.className='star-fly meteor';s.textContent='⭐';
+  s.style.left=from.x+'px';s.style.top=from.y+'px';document.body.appendChild(s);
+  // 拖尾：沿途撒出小星光，形成流星尾迹
+  let tick=0;
+  const trail=setInterval(()=>{
+    if(tick++>12){clearInterval(trail);return;}
+    const t=tick/13;
+    // 与本体同弧线位置
+    const px=from.x+dx*t, py=from.y+dy*t-Math.sin(t*Math.PI)*Math.min(90,Math.abs(dy)*0.35+45);
+    const p=document.createElement('div');p.className='meteor-trail';p.textContent='✦';
+    p.style.left=px+'px';p.style.top=py+'px';document.body.appendChild(p);
+    p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.9},
+      {transform:'translate(-50%,-50%) scale(0) rotate(180deg)',opacity:0}],
+      {duration:460,easing:'ease-out'}).onfinish=()=>p.remove();
+  },dur/14);
   const anim=s.animate([
-    {transform:'translate(-50%,-50%) scale(.4) rotate(0deg)',opacity:0},
-    {transform:'translate('+(dx*.25-50)+'%,'+(dy*.1-50-45)+'%) scale(1.7) rotate(130deg)',opacity:1,offset:.3},
-    {transform:'translate('+(dx*.72-50)+'%,'+(dy*.72-50-25)+'%) scale(1.2) rotate(250deg)',opacity:1,offset:.7},
-    {transform:'translate('+(dx-50)+'%,'+(dy-50)+'%) scale(.25) rotate(380deg)',opacity:0}
-  ],{duration:720,easing:'ease-in-out'});
+    {transform:'translate(-50%,-50%) scale(.5) rotate(0deg)',opacity:0,offset:0},
+    {transform:'translate('+(dx*.2-50)+'%,'+(dy*.2-50-Math.min(70,Math.abs(dy)*.3+30))+'%) scale(1.9) rotate(90deg)',opacity:1,offset:.18},
+    {transform:'translate('+(dx*.55-50)+'%,'+(dy*.5-50-Math.min(90,Math.abs(dy)*.35+45))+'%) scale(1.5) rotate(220deg)',opacity:1,offset:.55},
+    {transform:'translate('+(dx*.85-50)+'%,'+(dy*.82-50-20)+'%) scale(1.2) rotate(330deg)',opacity:1,offset:.85},
+    {transform:'translate('+(dx-50)+'%,'+(dy-50)+'%) scale(.3) rotate(430deg)',opacity:0,offset:1}
+  ],{duration:dur,easing:'cubic-bezier(.3,.05,.35,1)'});
   anim.onfinish=()=>{
+    clearInterval(trail);
     s.remove();
     ge.classList.remove('hit');void ge.offsetWidth;ge.classList.add('hit');
     const gp=ge.querySelector('.gp');
@@ -996,7 +1036,7 @@ async function resolve(first){
       const el=gemMap.get(g.id);if(el)el.classList.add('pop');
     }
     if(combo>=2)comboBanner(combo);
-    starTasks.forEach((t,i)=>setTimeout(()=>flyStar(t.from,t.idx),Math.min(i*45,340)));
+    starTasks.forEach((t,i)=>setTimeout(()=>flyStar(t.from,t.idx),Math.min(i*90,720)));
     await sleep(620);   // 放慢，看得清消除
     for(const[r,c]of cells){
       const g=board[r][c];if(!g)continue;
@@ -1125,16 +1165,38 @@ function findTaskMove(){
   }
   return bestScore>0?best:null;
 }
+// 兜底：找任意一个能消除的交换（用于任务提示降级）
+function findAnyMove(){
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    for(const[dr,dc]of[[0,1],[1,0]]){
+      const nr=r+dr,nc=c+dc;if(!inb(nr,nc))continue;
+      if(!swappable(r,c)||!swappable(nr,nc))continue;
+      if(board[r][c].kind===board[nr][nc].kind)continue;
+      swapData({r,c},{r:nr,c:nc});
+      const ok=findMatches().set.size>0;
+      swapData({r,c},{r:nr,c:nc});
+      if(ok)return {a:{r,c},b:{r:nr,c:nc},reason:'动这两块即可消除'};
+    }
+  }
+  return null;
+}
 function showTaskHint(){
   if(busy||document.querySelector('.mask.show')){scheduleHint();return;}
   clearHint();
-  const mv=findTaskMove();
-  if(!mv){scheduleHint();return;}
+  // 优先提示能推进任务的一步；找不到则降级为任意可消除的一步，保证久不动必有提示
+  let mv=findTaskMove();
+  let taskHint=true;
+  if(!mv){mv=findAnyMove();taskHint=false;}
+  if(!mv){ // 真无解，自动重排后重排提示
+    let guard=0;do{reshuffle();}while(!hasValidMove()&&guard++<60);
+    renderBoard();saveGame();worldTip('🔄 无可消除组合 · 已自动重排');scheduleHint();return;
+  }
   [mv.a,mv.b].forEach(p=>{const g=board[p.r][p.c];const e=g&&gemMap.get(g.id);if(e)e.classList.add('hint');});
   hintPairs=[[mv.a.r,mv.a.c],[mv.b.r,mv.b.c]];
-  worldTip('💡 '+mv.reason+'（动这两块）');
+  worldTip(taskHint?('💡 '+mv.reason+'（动这两块）'):('💡 '+mv.reason));
   SFX.click();
   setTimeout(clearHint,3200);
+  scheduleHint(); // 显示后继续下一轮计时，保持持续提示
 }
 function scheduleHint(){clearTimeout(hintTimer);hintTimer=setTimeout(showTaskHint,12000);}
 function userActed(){clearHint();scheduleHint();}
@@ -1163,9 +1225,11 @@ function postMove(){
   if(goals.every(g=>g.done)){winLevel();return;}
   if(moves<=0){loseLevel();return;}
   if(!hasValidMove()){
-    showMsg('🔄','无解 · 自动重排','当前没有可消除的组合，系统免费为你重新洗牌。','继续',()=>{
-      reshuffle();renderBoard();saveGame();
-    });
+    // 无解：自动重排（不再弹模态框阻断 idle 提示），并校验重排后确实有解
+    let guard=0;
+    do{reshuffle();}while(!hasValidMove()&&guard++<60);
+    renderBoard();saveGame();scheduleHint();
+    worldTip('🔄 无可消除组合 · 已自动重排');
   }
 }
 function winLevel(){
