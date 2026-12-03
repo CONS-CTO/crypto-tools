@@ -783,32 +783,72 @@ $('qCancel').onclick=()=>{$('mQuiz').classList.remove('show');};
 
 /* ==================== 实时价格 ==================== */
 const CONS_ADDR='0x4cb0f56cc6d56d8b06059ee3b59a54a6910ed336';
+function fmtPrice(v){return '$'+(v<0.01?v.toFixed(6):v.toLocaleString('en-US',{maximumFractionDigits:4}));}
+function applyPrice(price,chg,src){
+  $('pVal').textContent=fmtPrice(price);
+  if(typeof chg==='number'){
+    $('pChg').textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';
+    $('pChg').className='pchg '+(chg>=0?'up':'down');
+  }
+  $('pTime').textContent=(src||'')+' · 刚刚更新';
+}
+async function fetchJSON(url,ms){
+  const ctl=new AbortController();
+  const to=setTimeout(()=>ctl.abort(),ms||8000);
+  try{
+    const res=await fetch(url,{signal:ctl.signal,cache:'no-store'});
+    return await res.json();
+  }finally{clearTimeout(to);}
+}
+async function fromDex(){
+  const d=await fetchJSON('https://api.dexscreener.com/latest/dex/tokens/'+CONS_ADDR);
+  const pairs=d.pairs||[];
+  if(!pairs.length) throw new Error('no pairs');
+  pairs.sort((a,b)=>((b.liquidity&&b.liquidity.usd)||0)-((a.liquidity&&a.liquidity.usd)||0));
+  const p=pairs[0];
+  const price=parseFloat(p.priceUsd);
+  if(!(price>0)) throw new Error('bad price');
+  applyPrice(price,(p.priceChange&&p.priceChange.h24),'Dex');
+}
+async function fromGecko(){
+  const d=await fetchJSON('https://api.geckoterminal.com/api/v2/networks/bsc/tokens/'+CONS_ADDR+'?include=top_pools');
+  const pools=((d.included)||[]).filter(x=>x.type==='pool');
+  let price=null,chg=null;
+  // 优先从 top_pools 找价格
+  for(const pl of pools){
+    const a=pl.attributes||{};
+    const p=parseFloat(a.price_usd||a.base_token_price_usd);
+    if(p>0){ price=p; chg=parseFloat(a.price_change_percentage&&a.price_change_percentage.h24); break; }
+  }
+  if(!(price>0)){
+    // 兜底：从 token 聚合属性取
+    const a=(d.data&&d.data.attributes)||{};
+    const p=parseFloat(a.price_usd);
+    if(p>0) price=p;
+  }
+  if(chg==null){
+    // 从任意 pool 补 h24 涨跌
+    for(const pl of pools){
+      const pc=(pl.attributes||{}).price_change_percentage;
+      if(pc&&typeof pc.h24!=='undefined'){ chg=parseFloat(pc.h24); break; }
+    }
+  }
+  if(!(price>0)) throw new Error('gecko no price');
+  applyPrice(price,chg,'Gecko');
+}
 async function loadPrice(){
   try{
-    const ctl=new AbortController();
-    const to=setTimeout(()=>ctl.abort(),8000);
-    const res=await fetch('https://api.dexscreener.com/latest/dex/tokens/'+CONS_ADDR,{signal:ctl.signal,cache:'no-store'});
-    clearTimeout(to);
-    const data=await res.json();
-    const pairs=data.pairs||[];
-    if(!pairs.length) throw new Error('no pairs');
-    // 选流动性最大的 USDT 池
-    pairs.sort((a,b)=>((b.liquidity&&b.liquidity.usd)||0)-((a.liquidity&&a.liquidity.usd)||0));
-    const p=pairs[0];
-    const price=parseFloat(p.priceUsd);
-    const chg=(p.priceChange&&p.priceChange.h24);
-    $('pVal').textContent='$'+(price<0.01?price.toFixed(6):price.toLocaleString('en-US',{maximumFractionDigits:4}));
-    if(typeof chg==='number'){
-      $('pChg').textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';
-      $('pChg').className='pchg '+(chg>=0?'up':'down');
-    }
-    $('pTime').textContent='刚刚更新';
-  }catch(e){
-    $('pVal').textContent='$--';
-    $('pChg').textContent='暂不可用';
-    $('pChg').className='pchg';
-    $('pTime').textContent='点击刷新页面重试';
-  }
+    await fromDex();
+    return;
+  }catch(e){ /* 主源失败，切备用 */ }
+  try{
+    await fromGecko();
+    return;
+  }catch(e){ /* 备用也失败 */ }
+  $('pVal').textContent='$--';
+  $('pChg').textContent='暂不可用';
+  $('pChg').className='pchg';
+  $('pTime').textContent='刷新页面重试';
 }
 
 /* ==================== 启动 ==================== */
