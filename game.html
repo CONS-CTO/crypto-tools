@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>霸天虎连连看 · CONS 社区</title>
+<style>
+  :root{
+    --red:#e63946; --red2:#ff5a5f; --gold:#ffc43d; --blue:#4cc9f0;
+    --bg0:#0b0e17; --bg1:#151a2b; --card:#1c2340; --line:#2a3358;
+    --txt:#eef2ff; --sub:#9aa6c8; --ok:#2ecc71; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg0);color:var(--txt);
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overscroll-behavior:none;}
+  body{min-height:100vh;background:
+    radial-gradient(900px 500px at 50% -10%,rgba(230,57,70,.22),transparent 60%),
+    radial-gradient(600px 400px at 10% 100%,rgba(76,201,240,.12),transparent 60%),
+    var(--bg0);}
+  .wrap{max-width:520px;margin:0 auto;padding:12px 12px 30px;}
+
+  /* 顶栏 */
+  .top{display:flex;align-items:center;gap:12px;padding:6px 4px 12px;}
+  .avatar{width:56px;height:56px;border-radius:14px;flex:0 0 auto;overflow:hidden;
+    background:linear-gradient(145deg,#e63946,#8b1e28);border:2px solid var(--gold);
+    box-shadow:0 0 18px rgba(230,57,70,.5);display:flex;align-items:center;justify-content:center;}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .avatar-ph{font-weight:900;font-size:15px;color:#fff;text-align:center;line-height:1.1;letter-spacing:1px;}
+  .title h1{margin:0;font-size:21px;font-weight:900;letter-spacing:1px;
+    background:linear-gradient(90deg,var(--gold),var(--red2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .title p{margin:3px 0 0;font-size:11px;color:var(--sub);letter-spacing:.5px;}
+
+  /* HUD */
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;}
+  .hud .box{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:8px 4px;text-align:center;}
+  .hud .box .k{font-size:10px;color:var(--sub);}
+  .hud .box .v{font-size:17px;font-weight:800;margin-top:2px;color:var(--gold);}
+
+  /* 技能栏 */
+  .skills{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .skill{position:relative;border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+    background:linear-gradient(145deg,#1c2340,#141a30);color:var(--txt);text-align:left;cursor:pointer;
+    display:flex;align-items:center;gap:10px;transition:.15s;}
+  .skill:active{transform:scale(.97);}
+  .skill .ic{font-size:26px;filter:drop-shadow(0 0 6px currentColor);}
+  .skill.sup .ic{color:var(--red2);} .skill.sun .ic{color:var(--gold);}
+  .skill .nm{font-size:14px;font-weight:800;}
+  .skill .ds{font-size:10px;color:var(--sub);margin-top:2px;}
+  .skill .cnt{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    font-size:12px;font-weight:800;color:var(--gold);background:#0b0e17;border:1px solid var(--line);
+    border-radius:20px;padding:3px 9px;}
+  .skill.disabled{opacity:.4;filter:grayscale(.6);}
+
+  /* 棋盘 */
+  .board-wrap{position:relative;background:var(--bg1);border:1px solid var(--line);
+    border-radius:18px;padding:10px;box-shadow:inset 0 0 40px rgba(0,0,0,.5);}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;position:relative;}
+  .cell{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(18px,6vw,30px);user-select:none;cursor:pointer;position:relative;
+    background:linear-gradient(145deg,#263058,#1a2140);border:1px solid #313c66;
+    box-shadow:0 2px 0 #0c1020, inset 0 1px 0 rgba(255,255,255,.06);transition:transform .1s;}
+  .cell:active{transform:scale(.92);}
+  .cell.sel{background:linear-gradient(145deg,#e63946,#a51f2b);border-color:var(--gold);
+    box-shadow:0 0 16px rgba(230,57,70,.8),inset 0 0 8px rgba(255,255,255,.2);transform:scale(1.05);}
+  .cell.empty{background:rgba(255,255,255,.02);border-color:transparent;box-shadow:none;cursor:default;}
+  .cell.fog{background:linear-gradient(145deg,#0a0d18,#05070d);border-color:#222a45;cursor:not-allowed;}
+  .cell.fog::after{content:"🌫️";font-size:clamp(16px,5vw,26px);opacity:.85;}
+  .cell.shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .cell.pop{animation:pop .35s forwards;}
+  @keyframes pop{to{transform:scale(0);opacity:0;}}
+  #svgline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;}
+
+  /* 弹窗 */
+  .mask{position:fixed;inset:0;background:rgba(4,6,12,.88);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .mask.show{display:flex;}
+  .modal{width:100%;max-width:400px;background:linear-gradient(160deg,#1b2240,#10152a);
+    border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.7);}
+  .modal h2{margin:0 0 6px;font-size:20px;font-weight:900;text-align:center;}
+  .modal .hint{font-size:12px;color:var(--sub);text-align:center;margin-bottom:16px;line-height:1.6;}
+  .modal .hero{font-size:44px;text-align:center;margin-bottom:6px;}
+  .opt{width:100%;background:#222b4d;border:1px solid #34406e;color:var(--txt);
+    border-radius:12px;padding:13px 14px;font-size:15px;font-weight:700;margin-bottom:10px;cursor:pointer;text-align:left;}
+  .opt:active{transform:scale(.98);}
+  .opt.right{background:#1b5e3a;border-color:var(--ok);}
+  .opt.wrong{background:#6b2020;border-color:var(--bad);}
+  .btn{width:100%;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:900;
+    cursor:pointer;background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;
+    box-shadow:0 6px 18px rgba(230,57,70,.4);}
+  .btn.gold{background:linear-gradient(90deg,#f59e0b,var(--gold));color:#3a2500;}
+  .btn:active{transform:scale(.98);}
+  .row{display:flex;gap:10px;} .row>*{flex:1;}
+  .foot{text-align:center;font-size:10px;color:#5a6488;margin-top:16px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="avatar">
+      <img id="bthAvatar" src="assets/bth-avatar.png" alt="霸天虎">
+      <div id="avatarPh" class="avatar-ph" style="display:none">霸天虎<br>CONS</div>
+    </div>
+    <div class="title">
+      <h1>霸天虎连连看</h1>
+      <p>CONS 社区 · 双领航人特别版</p>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="box"><div class="k">关卡</div><div class="v" id="hLevel">1</div></div>
+    <div class="box"><div class="k">得分</div><div class="v" id="hScore">0</div></div>
+    <div class="box"><div class="k">时间</div><div class="v" id="hTime">00:00</div></div>
+    <div class="box"><div class="k">剩余</div><div class="v" id="hLeft">0</div></div>
+  </div>
+
+  <div class="skills">
+    <div class="skill sup" id="btnSuper">
+      <div class="ic">🦸</div>
+      <div><div class="nm">请超人</div><div class="ds">死局时激光炸区重排</div></div>
+      <div class="cnt" id="cntSuper">1</div>
+    </div>
+    <div class="skill sun" id="btnSun">
+      <div class="ic">☀️</div>
+      <div><div class="nm">请阳光</div><div class="ds">照亮驱散黑雾</div></div>
+      <div class="cnt" id="cntSun">2</div>
+    </div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+    <svg id="svgline"></svg>
+  </div>
+  <div class="foot">答对霸天虎问题即可使用道具 · 数据口径以官网/链上为准</div>
+</div>
+
+<!-- 答题弹窗 -->
+<div class="mask" id="mQuiz">
+  <div class="modal">
+    <div class="hero" id="qHero">🦸</div>
+    <h2 id="qTitle">请超人 · 答题解锁</h2>
+    <div class="hint">答对下面这道题，领航人就会出手相助</div>
+    <div id="qText" style="font-size:16px;font-weight:800;margin-bottom:14px;line-height:1.5"></div>
+    <div id="qOpts"></div>
+    <button class="btn" id="qCancel">取消</button>
+  </div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="mask" id="mMsg">
+  <div class="modal">
+    <div class="hero" id="msgHero">⚡</div>
+    <h2 id="msgTitle">提示</h2>
+    <div class="hint" id="msgBody"></div>
+    <div class="row"><button class="btn" id="msgBtn1">确定</button><button class="btn gold" id="msgBtn2" style="display:none">确定</button></div>
+  </div>
+</div>
+
+<script>
+/* ============ 配置 ============ */
+const ROWS=6, COLS=8;
+const PATTERNS=['🤖','⚡','🔥','💎','🛡️','🚀','👑','🌟','💥','🔷','🦾','⚔️'];
+const QUIZ=[
+  {q:'CONS 代币总量是多少？',o:['10 万枚','50 万枚','100 万枚','500 万枚'],a:1},
+  {q:'目前销毁的 CONS 大约有多少？',o:['5 万枚以上','10 万枚以上','30 万枚以上','49 万枚以上'],a:2},
+  {q:'CONS 合约地址尾数是多少？',o:['a336','d336','e336','f336'],a:1},
+  {q:'霸天虎社区的代币叫什么名字？',o:['CONS','BTC','ETH','BNB'],a:0},
+  {q:'买卖基础税率一共是多少？',o:['2%','3%','5%','10%'],a:2},
+  {q:'卖出利润税是多少？',o:['5%','10%','15%','20%'],a:1},
+  {q:'卖出利润税里，分给持币者的比例是多少？',o:['10%','20%','50%','80%'],a:1},
+  {q:'两位领航人叫什么？',o:['超人和阳光','大黄蜂和擎天柱','红蜘蛛和威震天','汽车人和霸天虎'],a:0},
+  {q:'官方 QQ 机器人叫什么？',o:['霸天虎_AI','CONS助手','社区小助手','擎天柱AI'],a:0},
+];
+
+/* ============ 状态 ============ */
+let board=[];              // null 或 {pat, fog}
+let level=1, score=0, sec=0, timer=null;
+let sel=null, countSuper=1, countSun=2, busy=false;
+let pendingSkill=null;    // 'super' | 'sun'
+let usedQuiz=new Set();
+
+const $=id=>document.getElementById(id);
+const boardEl=$('board'), svg=$('svgline');
+
+/* 头像占位兜底 */
+$('bthAvatar').addEventListener('error',()=>{
+  $('bthAvatar').style.display='none'; $('avatarPh').style.display='flex';
+});
+
+/* ============ 工具 ============ */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+
+/* ============ 关卡生成 ============ */
+function newLevel(){
+  clearInterval(timer); sec=0; sel=null; busy=false;
+  $('hLevel').textContent=level; $('hScore').textContent=score; $('hLeft').textContent=0;
+  countSuper=1; countSun=2; updateSkills();
+  const pairs=ROWS*COLS/2;
+  const types=Math.min(PATTERNS.length, Math.max(6, 6+Math.floor(level/2)));
+  const pool=[]; for(let i=0;i<pairs;i++) pool.push(i%types, i%types);
+  shuffle(pool);
+  board=[]; let k=0;
+  for(let r=0;r<ROWS;r++){const row=[];for(let c=0;c<COLS;c++) row.push({pat:pool[k++],fog:false});board.push(row);}
+  // 保证初始有解
+  let guard=0; while(!hasMove() && guard++<200){ reshuffleAll(false); }
+  // 黑雾：第2关起，随关卡增多
+  if(level>=2){
+    const fogN=Math.min(Math.floor(ROWS*COLS*(0.08+level*0.03)), 18);
+    const cells=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) cells.push([r,c]);
+    shuffle(cells);
+    for(let i=0;i<fogN;i++) board[cells[i][0]][cells[i][1]].fog=true;
+  }
+  render();
+  timer=setInterval(()=>{sec++;$('hTime').textContent=fmtTime(sec);},1000);
+}
+
+/* ============ 路径查找（转弯≤2） ============ */
+function buildG(){
+  const R=ROWS+2,C=COLS+2;
+  const g=Array.from({length:R},()=>Array(C).fill(-1));
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) g[r+1][c+1]=board[r][c]?1:-1;
+  return g;
+}
+function findPath(g,sr,sc,tr,tc){
+  const R=g.length,C=g[0].length,dirs=[[-1,0],[0,1],[1,0],[0,-1]];
+  const best=Array.from({length:R},()=>Array.from({length:C},()=>[99,99,99,99]));
+  const q=[];
+  for(let d=0;d<4;d++){
+    const nr=sr+dirs[d][0],nc=sc+dirs[d][1];
+    if(nr<0||nr>=R||nc<0||nc>=C)continue;
+    const end=(nr===tr&&nc===tc);
+    if(!end&&g[nr][nc]!==-1)continue;
+    if(end)return [[sr,sc],[nr,nc]];
+    best[nr][nc][d]=0; q.push({r:nr,c:nc,d,t:0,p:[[sr,sc],[nr,nc]]});
+  }
+  while(q.length){
+    const cur=q.shift();
+    for(let nd=0;nd<4;nd++){
+      const nt=cur.t+(nd===cur.d?0:1); if(nt>2)continue;
+      const nr=cur.r+dirs[nd][0],nc=cur.c+dirs[nd][1];
+      if(nr<0||nr>=R||nc<0||nc>=C)continue;
+      const end=(nr===tr&&nc===tc);
+      if(!end&&g[nr][nc]!==-1)continue;
+      if(nt>=best[nr][nc][nd])continue;
+      best[nr][nc][nd]=nt;
+      const p=cur.p.concat([[nr,nc]]);
+      if(end)return p;
+      q.push({r:nr,c:nc,d:nd,t:nt,p});
+    }
+  }
+  return null;
+}
+function linkable(a,b){
+  const A=board[a.r][a.c],B=board[b.r][b.c];
+  if(!A||!B||A.fog||B.fog||A.pat!==B.pat)return null;
+  const p=findPath(buildG(),a.r+1,a.c+1,b.r+1,b.c+1);
+  return p?p.map(([r,c])=>[r-1,c-1]):null;
+}
+function hasMove(){
+  const groups={};
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=board[r][c]; if(!x||x.fog)continue;
+    (groups[x.pat]=groups[x.pat]||[]).push({r,c});
+  }
+  for(const k in groups){
+    const arr=groups[k];
+    for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)
+      if(linkable(arr[i],arr[j]))return true;
+  }
+  return false;
+}
+function reshuffleAll(keepFog){
+  const cells=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(board[r][c]) cells.push({r,c,v:board[r][c]});
+  const vals=cells.map(x=>x.v); shuffle(vals);
+  cells.forEach((x,i)=>{board[x.r][x.c]=vals[i];});
+}
+
+/* ============ 渲染 ============ */
+function render(){
+  boardEl.innerHTML='';
+  let left=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=board[r][c], d=document.createElement('div');
+    d.className='cell'; d.dataset.r=r; d.dataset.c=c;
+    if(!x){d.classList.add('empty');}
+    else if(x.fog){d.classList.add('fog');}
+    else{d.textContent=PATTERNS[x.pat]; left++;}
+    if(sel&&sel.r===r&&sel.c===c)d.classList.add('sel');
+    d.onclick=()=>onCell(r,c);
+    boardEl.appendChild(d);
+  }
+  $('hLeft').textContent=left;
+  if(left===0) winLevel();
+}
+function cellEl(r,c){return boardEl.children[r*COLS+c];}
+function updateSkills(){
+  $('cntSuper').textContent=countSuper; $('cntSun').textContent=countSun;
+  $('btnSuper').classList.toggle('disabled',countSuper<=0);
+  const noFog=board.flat().every(x=>!x||!x.fog);
+  $('btnSun').classList.toggle('disabled',countSun<=0||noFog);
+}
+
+/* ============ 交互 ============ */
+function onCell(r,c){
+  if(busy)return;
+  const x=board[r][c]; if(!x||x.fog)return;
+  if(sel&&sel.r===r&&sel.c===c){sel=null;render();return;}
+  if(!sel){sel={r,c};render();return;}
+  const path=linkable(sel,{r,c});
+  if(path){
+    busy=true; drawLine(path);
+    const a=sel; setTimeout(()=>{
+      board[a.r][a.c]=null; board[r][c]=null; sel=null;
+      score+=10; $('hScore').textContent=score;
+      render(); busy=false; updateSkills();
+      if(leftCount()>0 && !hasMove()) deadLock();
+    },380);
+  }else{
+    const el=cellEl(r,c); el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),300);
+    sel={r,c}; render();
+  }
+}
+function leftCount(){return board.flat().filter(x=>x).length;}
+
+function drawLine(path){
+  const cells=[...boardEl.children];
+  const pts=path.map(([r,c])=>{
+    const el=cells[r*COLS+c], b=boardEl.getBoundingClientRect(), e=el.getBoundingClientRect();
+    return [e.left-b.left+e.width/2, e.top-b.top+e.height/2];
+  });
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  svg.innerHTML='<path d="'+d+'" fill="none" stroke="#ffc43d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #ffc43d)"/>';
+  setTimeout(()=>{svg.innerHTML='';},370);
+}
+
+/* ============ 死局 / 胜利 ============ */
+function deadLock(){
+  if(countSuper>0){
+    showMsg('🦸','死局了！','没有可以相连的方块了。请超人来激光炸开一片区域、重新排布吧！',
+      '请超人',()=>askSkill('super'),'算了吧',()=>{});
+  }else{
+    // 兜底：超人用完自动重排，避免卡死
+    showMsg('🔄','死局 · 系统救济','超人次数已用完，系统免费为你重新排布一次。','继续',()=>{
+      reshuffleAll(true); let g=0; while(!hasMove()&&g++<200)reshuffleAll(true); render();
+      if(!hasMove()) revealAllAndShuffle();
+    });
+  }
+}
+function revealAllAndShuffle(){
+  board.flat().forEach(x=>{if(x)x.fog=false;});
+  reshuffleAll(false); let g=0; while(!hasMove()&&g++<200)reshuffleAll(false); render();
+}
+function winLevel(){
+  clearInterval(timer);
+  score+=level*50; $('hScore').textContent=score;
+  showMsg('🏆','第 '+level+' 关通关！','用时 '+fmtTime(sec)+'，得分 '+score+'。下一关黑雾会更多哦。',
+    '下一关',()=>{level++;newLevel();});
+}
+
+/* ============ 技能 + 答题 ============ */
+$('btnSuper').onclick=()=>{ if(countSuper<=0)return tip('超人次数已用完'); askSkill('super'); };
+$('btnSun').onclick=()=>{
+  if(countSun<=0)return tip('阳光次数已用完');
+  if(board.flat().every(x=>!x||!x.fog))return tip('当前没有黑雾');
+  askSkill('sun');
+};
+function askSkill(kind){
+  pendingSkill=kind;
+  const q=QUIZ[Math.floor(Math.random()*QUIZ.length)];
+  $('qHero').textContent=kind==='super'?'🦸':'☀️';
+  $('qTitle').textContent=kind==='super'?'请超人 · 答题解锁':'请阳光 · 答题解锁';
+  $('qText').textContent=q.q;
+  const box=$('qOpts'); box.innerHTML='';
+  q.o.forEach((opt,i)=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=opt;
+    b.onclick=()=>{
+      [...box.children].forEach(x=>x.onclick=null);
+      if(i===q.a){b.classList.add('right');setTimeout(()=>{$('mQuiz').classList.remove('show');doSkill(kind);},450);}
+      else{b.classList.add('wrong');setTimeout(()=>{$('mQuiz').classList.remove('show');tip('答错了，换一题再试～');setTimeout(()=>askSkill(kind),200);},650);}
+    };
+    box.appendChild(b);
+  });
+  $('mQuiz').classList.add('show');
+}
+function doSkill(kind){
+  if(kind==='super'){
+    countSuper--; updateSkills();
+    // 激光炸区动画：整屏红闪 + 重排
+    document.body.animate([{filter:'brightness(1)'},{filter:'brightness(1.8) sepia(.5) hue-rotate(-30deg)'},{filter:'brightness(1)'}],{duration:600});
+    reshuffleAll(true); let g=0; while(!hasMove()&&g++<200)reshuffleAll(true);
+    if(!hasMove())revealAllAndShuffle();
+    render(); tip('⚡ 超人激光已击碎区域，方块重新排布！');
+  }else{
+    countSun--; updateSkills();
+    // 照亮：随机驱散一片 3×3 区域的黑雾
+    const fogCells=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(board[r][c]&&board[r][c].fog)fogCells.push([r,c]);
+    shuffle(fogCells);
+    const center=fogCells[0]||[0,0];
+    let n=0;
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+      const r=center[0]+dr,c=center[1]+dc;
+      if(r>=0&&r<ROWS&&c>=0&&c<COLS&&board[r][c]&&board[r][c].fog){board[r][c].fog=false;n++;}
+    }
+    render(); tip('☀️ 阳光照亮了 '+n+' 格黑雾！');
+  }
+}
+
+/* ============ 弹窗 ============ */
+function showMsg(hero,title,body,btn1,fn1,btn2,fn2){
+  $('msgHero').textContent=hero; $('msgTitle').textContent=title; $('msgBody').textContent=body;
+  $('msgBtn1').textContent=btn1||'确定'; $('msgBtn1').onclick=()=>{$('mMsg').classList.remove('show');fn1&&fn1();};
+  if(btn2){$('msgBtn2').style.display='';$('msgBtn2').textContent=btn2;$('msgBtn2').onclick=()=>{$('mMsg').classList.remove('show');fn2&&fn2();};}
+  else $('msgBtn2').style.display='none';
+  $('mMsg').classList.add('show');
+}
+function tip(text){showMsg('💡','提示',text,'知道啦',()=>{});}
+$('qCancel').onclick=()=>{$('mQuiz').classList.remove('show');};
+
+/* ============ 启动 ============ */
+newLevel();
+showMsg('🤖','欢迎来到霸天虎连连看','消除所有相同方块即可通关。死局时请超人破局，黑雾关请阳光照亮——两位领航人出手前都要先答对一道霸天虎问题！','开始游戏',()=>{});
+</script>
+</body>
+</html>
